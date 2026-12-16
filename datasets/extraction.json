@@ -1,0 +1,22 @@
+[
+ {
+  "id": "extract-pdf-audio-vram",
+  "orig_path": "音频显存需求_1762337823511.pdf",
+  "format": "pdf"
+ },
+ {
+  "id": "extract-pdf-checklist-lessor",
+  "orig_path": "厂中厂-出租方检查事项清单（完善版）_1762945135252.pdf",
+  "format": "pdf"
+ },
+ {
+  "id": "extract-docx-hongchuan",
+  "orig_path": "宏川石化仓储检查问题清单_1772852472963.docx",
+  "format": "docx"
+ },
+ {
+  "id": "extract-docx-jincheng",
+  "orig_path": "金城化学2026年服务隐患问题交办单_1772852471811.docx",
+  "format": "docx"
+ }
+]

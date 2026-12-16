@@ -1,0 +1,1107 @@
+[
+ {
+  "id": "frames-377",
+  "input": "What military awards were received by the General originally scheduled to lead Operation Torch before Lieutenant General Dwight D. Eisenhower was given command of the operation?",
+  "expected_output": "Joseph Stilwell was originally scheduled to lead Operation Torch before Lieutenant General Dwight D. Eisenhower was given command of the operation. Stillwell received a Distinguished Service Cross, two Army Distinguished Service Medals, a Legion of Merit award, and a Bronze Star during his military career.",
+  "expected_paths": [
+   "wiki-en/Joseph_Stilwell.md",
+   "wiki-en/Operation_Torch.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-798",
+  "input": "What genus does the animal that features in the upper left of the coat of arms of the area that the family of Jürgen Warnke moved to in 1945 belong to?",
+  "expected_output": "Panthera",
+  "expected_paths": [
+   "wiki-en/Jürgen_Warnke.md",
+   "wiki-en/Lion.md",
+   "wiki-en/Upper_Franconia_Coat_of_arms.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-346",
+  "input": "What sea borders the Irish County where the author of the short story Foster was born?",
+  "expected_output": "The Irish Sea",
+  "expected_paths": [
+   "wiki-en/Claire_Keegan.md",
+   "wiki-en/County_Wicklow.md",
+   "wiki-en/Foster_(short_story).md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-556",
+  "input": "As of August 3rd 2024, the only documented genus of poison dart frog to be used in blow darts by Aboriginal South Americans contains many alkaloids, the most toxic of which, when exposed, irreversibly opens what kind of channels within nerve cells?",
+  "expected_output": "Sodium",
+  "expected_paths": [
+   "wiki-en/Batrachotoxin.md",
+   "wiki-en/Phyllobates.md",
+   "wiki-en/Poison_dart_frog.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-31",
+  "input": "What is the middle name of the U.S. president who died on the same day of the year as Virginia Woolf?",
+  "expected_output": "David",
+  "expected_paths": [
+   "wiki-en/Dwight_D._Eisenhower.md",
+   "wiki-en/List_of_presidents_of_the_United_States_by_date_of_death.md",
+   "wiki-en/Virginia_Woolf.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-724",
+  "input": "Gifts to children from Krampus are principally composed of what element?",
+  "expected_output": "Krampus may give children a wooden rute or coal. They are both mostly composed of carbon.",
+  "expected_paths": [
+   "wiki-en/Coal.md",
+   "wiki-en/Krampus.md",
+   "wiki-en/Wood.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-757",
+  "input": "What was the population of the province which the town Robat-e Morad is located, in 2016?",
+  "expected_output": "1,429,475",
+  "expected_paths": [
+   "wiki-en/Markazi_province.md",
+   "wiki-en/Robat-e_Morad.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-611",
+  "input": "The actor who played Oliver Quick in Saltburn appeared in a music video for an artist who opened for Taylor Swift during the Latin American leg of the Eras Tour. What is the name of this music video?",
+  "expected_output": "Please Please Please",
+  "expected_paths": [
+   "wiki-en/Please_Please_Please_(Sabrina_Carpenter_song).md",
+   "wiki-en/Saltburn_(film).md",
+   "wiki-en/The_Eras_Tour.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-42",
+  "input": "As of August 1, 2024, who is the president of the team that inspired the original name of the Washington Commanders?",
+  "expected_output": "Derek Schiller",
+  "expected_paths": [
+   "wiki-en/Atlanta_Braves.md",
+   "wiki-en/Boston_Braves.md",
+   "wiki-en/Washington_Commanders.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-419",
+  "input": "In what year was the former South Korean prime minister who is from the same clan as the oldest member of the band BTS born?",
+  "expected_output": "1948",
+  "expected_paths": [
+   "wiki-en/BTS.md",
+   "wiki-en/Gwangsan_Kim_clan.md",
+   "wiki-en/Jin_(singer).md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-661",
+  "input": "What year was the first Uber employee born?",
+  "expected_output": "1983",
+  "expected_paths": [
+   "wiki-en/Ryan_Graves_(businessman).md",
+   "wiki-en/Uber.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-167",
+  "input": "Who is married to the actor who plays Imdad Khan in the film version of The Wonderful Story of Henry Sugar, as of August 1, 2024 ?",
+  "expected_output": "Daniela Lavender",
+  "expected_paths": [
+   "wiki-en/Ben_Kingsley.md",
+   "wiki-en/The_Wonderful_Story_of_Henry_Sugar_(film).md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-817",
+  "input": "I grew up in a village on Long Island in the Town of Oyster Bay. The name of this town is made up of two words, the first starts with the letter \"S\" and the second with the letter \"C.\"  I went to a public elementary school in this village in the year 1999. What was the name of my school?",
+  "expected_output": "Sea Cliff Elementary School",
+  "expected_paths": [
+   "wiki-en/North_Shore_School_District.md",
+   "wiki-en/Oyster_Bay_(town),_New_York.md",
+   "wiki-en/Sea_Cliff,_New_York.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-693",
+  "input": "What is the name of the retired Swiss tennis player who made the 4th round of Wimbledon in 2002?",
+  "expected_output": "Michel Kratochvil",
+  "expected_paths": [
+   "wiki-en/2002_Wimbledon_Championships_–_Men's_singles.md",
+   "wiki-en/Michel_Kratochvil.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-571",
+  "input": "In 2003, Audible entered an agreement of exclusivity with a major brand. Who founded that brand?",
+  "expected_output": "Steve Jobs, Steve Wozniak and Ronald Wayne",
+  "expected_paths": [
+   "wiki-en/Apple_Inc..md",
+   "wiki-en/Audible_(service).md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-698",
+  "input": "The manager Pep Guardiola won the Premier League four years in a row with a football club whose owners are from a country whose main export in 2009 was which raw material?",
+  "expected_output": "Oil.  ('Oil' is fine here but related words from the Wikipedia article (link 6) are also acceptable, such as 'petroleum')",
+  "expected_paths": [
+   "wiki-en/Abu_Dhabi_United_Group.md",
+   "wiki-en/City_Football_Group.md",
+   "wiki-en/Economy_of_the_United_Arab_Emirates.md",
+   "wiki-en/Manchester_City_F.C..md",
+   "wiki-en/Pep_Guardiola.md",
+   "wiki-en/United_Arab_Emirates.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-277",
+  "input": "What is the date of the movie directed by Gordon Douglas that featured an American decathlete who was a part of the 1984 Summer Olympic Torch Relay and first African American to light the cauldron?",
+  "expected_output": "April 2, 1961",
+  "expected_paths": [
+   "wiki-en/1984_Summer_Olympics.md",
+   "wiki-en/Rafer_Johnson.md",
+   "wiki-en/The_Sins_of_Rachel_Cade.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-417",
+  "input": "What's the fifth song on the fifth album of the pop singer who was parodied in the fifth song on \"Weird Al\" Yankovic's fifth album?",
+  "expected_output": "Keep Walking",
+  "expected_paths": [
+   "wiki-en/Even_Worse.md",
+   "wiki-en/The_Color_of_Silence.md",
+   "wiki-en/Tiffany_Darwish.md",
+   "wiki-en/_Weird_Al__Yankovic.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-617",
+  "input": "How many player entries were in the event that the winner of the 2008 Aussie Millions also won in 2010 at the PokerStars World Championship of Online Poker?",
+  "expected_output": "1,240",
+  "expected_paths": [
+   "wiki-en/Alexander_Kostritsyn.md",
+   "wiki-en/Crown_Australian_Poker_Championship.md",
+   "wiki-en/World_Championship_of_Online_Poker.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-760",
+  "input": "There's a famous children's book about a King Elephant. At what age did the French author die?",
+  "expected_output": "37 years old.",
+  "expected_paths": [
+   "wiki-en/Babar_the_Elephant.md",
+   "wiki-en/Jean_de_Brunhoff.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-624",
+  "input": "Which two rivers pass through the hometown of a famous Chinese philosopher who was born as Kong Qiu",
+  "expected_output": "The Si River and the Yi River pass through Qufu, Confucius' home town.",
+  "expected_paths": [
+   "wiki-en/Confucius_.md",
+   "wiki-en/Qufu_Geography.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-652",
+  "input": "Itanihomi is a municipality in Brazil. What is the state that sits directly south of the state Itanihomi belongs to?",
+  "expected_output": "Itanihomi is in Minas Gerais, and the state directly south of this is Sao Paulo.",
+  "expected_paths": [
+   "wiki-en/Itanhomi.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-732",
+  "input": "In 1908 a fireboat operated by the Chicago Fire Department sank and was later refloated. When was the state that bears the same name as the fireboat founded?",
+  "expected_output": "1818",
+  "expected_paths": [
+   "wiki-en/Illinois.md",
+   "wiki-en/Illinois_(fireboat).md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-233",
+  "input": "This founder of the Academy of Science, St. Louis became established as a botonist for a monograph he did in 1842. What is the scientic name for plant featured in that monograph?",
+  "expected_output": "Cuscuta",
+  "expected_paths": [
+   "wiki-en/Academy_of_Science,_St._Louis.md",
+   "wiki-en/Cuscuta.md",
+   "wiki-en/George_Engelmann.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-202",
+  "input": "The National Peace Corps Association was founded in 1979 by a United States politician. This founder then appointed the very first director of the Peace Corps, his brother-in-law. What is the first name of this director?",
+  "expected_output": "Robert",
+  "expected_paths": [
+   "wiki-en/John_F._Kennedy.md",
+   "wiki-en/National_Peace_Corps_Association.md",
+   "wiki-en/Sargent_Shriver.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-110",
+  "input": "As of 1st August 2024, Are the actors who play Summer and Luke in the OC in anything else together?",
+  "expected_output": "Yes, Nashville series 5.",
+  "expected_paths": [
+   "wiki-en/Chris_Carmack.md",
+   "wiki-en/Rachel_Bilson.md",
+   "wiki-en/The_O.C..md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-404",
+  "input": "What famous film maker once provided editorial assistance for a 90s documentary on Mongolian-Tuvan throat singing before directing a series of superhero movies?",
+  "expected_output": "Christopher Nolan",
+  "expected_paths": [
+   "wiki-en/Christopher_Nolan.md",
+   "wiki-en/Genghis_Blues.md",
+   "wiki-en/Tuvan_throat_singing.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-200",
+  "input": "As of August 3rd 2024, how many Emmy Award nominations does the main cast member that was introduced in Season 2 of It's Always Sunny in Philadelphia have?",
+  "expected_output": "5",
+  "expected_paths": [
+   "wiki-en/Danny_DeVito_Acting_credits_and_accolades.md",
+   "wiki-en/It's_Always_Sunny_in_Philadelphia.md",
+   "wiki-en/List_of_awards_and_nominations_received_by_Danny_DeVito.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-493",
+  "input": "Meghan Markle's veil, worn at her 2018 wedding to Prince Harry, featured a flower for each Common Wealth country. What colour is the flower that was used to represent New Zealand?",
+  "expected_output": "Yellow",
+  "expected_paths": [
+   "wiki-en/Sophora_microphylla.md",
+   "wiki-en/Wedding_dress_of_Meghan_Markle.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-257",
+  "input": "What award did the arachnologist who discovered several species of pseudoscorpions endemic to Australia receive in 2013? The species he discovered in 1987 belong to the Garypidae family and the Synsphyronus genus.",
+  "expected_output": "The Bonnet Award by the International Society of Arachnology",
+  "expected_paths": [
+   "wiki-en/Garypidae_Genera.md",
+   "wiki-en/Mark_Harvey_(arachnologist)_Achievements,_awards_and_recognition.md",
+   "wiki-en/Pseudoscorpion_Classification.md",
+   "wiki-en/Synsphyronus_Species.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-769",
+  "input": "What teammates were inducted into the college football hall of fame who played the same year as the first Native American to get a gold medal in the Olympics for the United States?",
+  "expected_output": "Gus Welch, and William \"Lone Star\" Dietz.",
+  "expected_paths": [
+   "wiki-en/1911_Carlisle_Indians_football_team.md",
+   "wiki-en/Jim_Thorpe.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-13",
+  "input": "One of Barbara Kingsolver's best known novels is about an American missionary family which moves to Africa. At the time, the country they move to was a Belgian colony. Which year did it become independent?",
+  "expected_output": "1960",
+  "expected_paths": [
+   "wiki-en/Barbara_Kingsolver.md",
+   "wiki-en/Belgian_Congo.md",
+   "wiki-en/The_Poisonwood_Bible.md"
+  ],
+  "reasoning_type": "Multiple constraints"
+ },
+ {
+  "id": "frames-532",
+  "input": "Who was number 3 on the 1976-77 NBA World Champions team?",
+  "expected_output": "Herm Gilliam",
+  "expected_paths": [
+   "wiki-en/1976–77_Portland_Trail_Blazers_season.md",
+   "wiki-en/1977_NBA_Finals.md"
+  ],
+  "reasoning_type": "Multiple constraints | Post processing"
+ },
+ {
+  "id": "frames-594",
+  "input": "What does Lose Your Way by the British rock band Love Amongst Ruin have in common with Sally Lunn Buns?",
+  "expected_output": "They're both made in Bath",
+  "expected_paths": [
+   "wiki-en/Bath,_Somerset_Culture.md",
+   "wiki-en/Lose_Your_Way_(album).md",
+   "wiki-en/Sally_Lunn_bun.md"
+  ],
+  "reasoning_type": "Multiple constraints | Post processing"
+ },
+ {
+  "id": "frames-259",
+  "input": "American author Joan Didion's second fiction novel has a film adaptation. The director of this film is the uncle of a famous pop singer This pop singer once famously sang a song with lyrics describing a combustible-containing device. This song received nominations for Best Pop Solo Performance and Record of the Year at the 54th Annual Grammy Awards. This song was inspired by another book. What is the name of the song and the book that inspired it?",
+  "expected_output": "Firework by Katy Perry was inspired by \"On the Road\" by Jack Kerouac",
+  "expected_paths": [
+   "wiki-en/Frank_Perry.md",
+   "wiki-en/Joan_Didion.md",
+   "wiki-en/Katy_Perry.md",
+   "wiki-en/List_of_awards_and_nominations_received_by_Katy_Perry_Awards_and_nominations.md",
+   "wiki-en/Play_It_as_It_Lays.md",
+   "wiki-en/Play_It_as_It_Lays_(film).md"
+  ],
+  "reasoning_type": "Multiple constraints | Post processing | Temporal reasoning"
+ },
+ {
+  "id": "frames-822",
+  "input": "Which movie musical produced a song that was inspired by poetry from an American poet, who was born a week after Queen Victoria?",
+  "expected_output": "Fame",
+  "expected_paths": [
+   "wiki-en/1819.md",
+   "wiki-en/Queen_Victoria.md",
+   "wiki-en/Walt_Whitman.md"
+  ],
+  "reasoning_type": "Multiple constraints | Temporal reasoning"
+ },
+ {
+  "id": "frames-504",
+  "input": "Concerning just the winners between 2019 and 2024, which Pulitzer Prize-winning author was born in Maryland?",
+  "expected_output": "Barbara Kingsolver",
+  "expected_paths": [
+   "wiki-en/Barbara_Kingsolver.md",
+   "wiki-en/Colson_Whitehead.md",
+   "wiki-en/Hernan_Diaz_(writer).md",
+   "wiki-en/Jayne_Anne_Phillips.md",
+   "wiki-en/Joshua_Cohen_(writer).md",
+   "wiki-en/Louise_Erdrich.md",
+   "wiki-en/Pulitzer_Prize_for_Fiction.md",
+   "wiki-en/Richard_Powers.md"
+  ],
+  "reasoning_type": "Multiple constraints | Temporal reasoning"
+ },
+ {
+  "id": "frames-581",
+  "input": "Among Aristotle, Alexander the Great, Socrates, and Plato, which of them taught the others? What was their order chronologically?",
+  "expected_output": "Socrates taught Plato and Plato taught Aristotle. Aristotle taught Alexander the Great. So, chronologically, it was Socrates, Plato, Aristotle, and finally Alexander the Great.",
+  "expected_paths": [
+   "wiki-en/Alexander_the_Great.md",
+   "wiki-en/Aristotle.md",
+   "wiki-en/Plato.md",
+   "wiki-en/Socrates.md"
+  ],
+  "reasoning_type": "Multiple constraints | Temporal reasoning"
+ },
+ {
+  "id": "frames-376",
+  "input": "What was the name of the work written by Louis Pierre Vieillot published two years after he described the great blue turao as Musophaga cristata?",
+  "expected_output": "Ornithologie",
+  "expected_paths": [
+   "wiki-en/Great_blue_turaco.md",
+   "wiki-en/Louis_Pierre_Vieillot.md"
+  ],
+  "reasoning_type": "Multiple constraints | Temporal reasoning"
+ },
+ {
+  "id": "frames-156",
+  "input": "What football team did Travis Kelce play for the year Taylor Swift's VMA acceptance speech was interrupted by Kanye West?",
+  "expected_output": "The University of Cincinnati Bearcats",
+  "expected_paths": [
+   "wiki-en/Taylor_Swift.md",
+   "wiki-en/Travis_Kelce.md"
+  ],
+  "reasoning_type": "Multiple constraints | Temporal reasoning"
+ },
+ {
+  "id": "frames-575",
+  "input": "How old was Benjamin Franklin when Wolfgang Amadeus Mozart was born?",
+  "expected_output": "50 years old.",
+  "expected_paths": [
+   "wiki-en/Benjamin_Franklin.md",
+   "wiki-en/Wolfgang_Amadeus_Mozart.md"
+  ],
+  "reasoning_type": "Numerical reasoning"
+ },
+ {
+  "id": "frames-620",
+  "input": "If Anastasia Romanov had still been alive when the 90s cartoon movie based on her was released, how old would she be?",
+  "expected_output": "Duchess Anastasia Romanov would have been 96 years old.",
+  "expected_paths": [
+   "wiki-en/Anastasia_(1997_film).md",
+   "wiki-en/Grand_Duchess_Anastasia_Nikolaevna_of_Russia.md"
+  ],
+  "reasoning_type": "Numerical reasoning"
+ },
+ {
+  "id": "frames-309",
+  "input": "The New Zealand author of the children's book \"Bobby the Littlest War Hero\" won a Queen's Service Medal how many years before it was renamed the King's Service Medal?",
+  "expected_output": "Glyn Harper won the medal 12 years before it was renamed.",
+  "expected_paths": [
+   "wiki-en/Glyn_Harper.md",
+   "wiki-en/King's_Service_Medal.md"
+  ],
+  "reasoning_type": "Numerical reasoning"
+ },
+ {
+  "id": "frames-434",
+  "input": "Which one was longer and by how much? James Cameron's film Titanic (1997) or the actual sinking of the Titanic in 1912?",
+  "expected_output": "James Cameron's film Titanic was longer than the actual sinking Titanic, with a running time of 195 minutes, 35 minutes longer than the actual sinking of the Titanic in 1912.",
+  "expected_paths": [
+   "wiki-en/Titanic.md",
+   "wiki-en/Titanic_(1997_film).md"
+  ],
+  "reasoning_type": "Numerical reasoning"
+ },
+ {
+  "id": "frames-449",
+  "input": "Who lived longer one of the Bronte sisters or Jane Austen?",
+  "expected_output": "Jane Austen",
+  "expected_paths": [
+   "wiki-en/Brontë_family.md",
+   "wiki-en/Jane_Austen.md"
+  ],
+  "reasoning_type": "Numerical reasoning"
+ },
+ {
+  "id": "frames-374",
+  "input": "How old was Russian vodka tycoon Yuri Shefler when Serene, the yacht he commissioned, was delivered to him?",
+  "expected_output": "43",
+  "expected_paths": [
+   "wiki-en/Serene_(yacht).md",
+   "wiki-en/Yuri_Shefler.md"
+  ],
+  "reasoning_type": "Numerical reasoning"
+ },
+ {
+  "id": "frames-361",
+  "input": "What was the difference in original sale price between Tom Thomson’s “Northern River” and “Northern Lake”",
+  "expected_output": "The difference in price was $250.",
+  "expected_paths": [
+   "wiki-en/Northern_River_(painting).md",
+   "wiki-en/Tom_Thomson.md"
+  ],
+  "reasoning_type": "Numerical reasoning"
+ },
+ {
+  "id": "frames-226",
+  "input": "Who were the first two women who won the Nobel Prize, in any category, who were also mothers?",
+  "expected_output": "Marie Curie and Grazia Deledda",
+  "expected_paths": [
+   "wiki-en/Grazia_Deledda.md",
+   "wiki-en/Irène_Joliot-Curie.md",
+   "wiki-en/List_of_female_Nobel_laureates.md",
+   "wiki-en/Marie_Curie.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Multiple constraints"
+ },
+ {
+  "id": "frames-389",
+  "input": "What was the word that featured the least in the longest recorded quotation by the chimpanzee named after the recipient of the 2011 Sydney Peace Prize?",
+  "expected_output": "You",
+  "expected_paths": [
+   "wiki-en/Nim_Chimpsky_Quotations.md",
+   "wiki-en/Noam_Chomsky_In_academia.md",
+   "wiki-en/Sydney_Peace_Prize.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Multiple constraints"
+ },
+ {
+  "id": "frames-100",
+  "input": "Who was older, the guitar player for the Dugites from 1982-1983 or the lead singer of The Sports?",
+  "expected_output": "Andrew Pendlebury",
+  "expected_paths": [
+   "wiki-en/Andrew_Pendlebury.md",
+   "wiki-en/Stephen_Cummings.md",
+   "wiki-en/The_Dugites.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Multiple constraints"
+ },
+ {
+  "id": "frames-324",
+  "input": "Which Nobel laureates in Physics between 1901 and 1920 made contributions to quantum theory, and what were their specific contributions? List the laureates and their respective contributions.",
+  "expected_output": "Several Nobel laureates in Physics between 1901 and 1920 made significant contributions to quantum theory. Here are the laureates and their specific contributions:  1. **Max Planck (1918)** - Planck is considered the father of quantum theory. He introduced the idea of energy quanta and derived Planck's radiation law, which describes the electromagnetic radiation emitted by a black body in thermal equilibrium.     2. **Albert Einstein (1921)** - Although awarded the Nobel Prize in 1921, Einstein made crucial contributions to quantum theory with his explanation of the photoelectric effect, which demonstrated the particle nature of light.  3. **Niels Bohr (1922)** - Bohr received his Nobel Prize for his contributions to our understanding of atomic structure and radiation. His Bohr model of the atom incorporated quantum theory and explained how electrons could have stable orbits.  4. **Johannes Stark (1919)** - Stark was awarded the Nobel Prize for his discovery of the Doppler effect in canal rays and the splitting of spectral lines in electric fields (the Stark effect), both phenomena that provided insights into atomic structure and quantum mechanics.  5. **James Franck and Gustav Hertz (1925)** - Franck and Hertz's Nobel Prize was awarded for their experiments on electron impacts in atoms, which confirmed quantum energy levels within atoms.",
+  "expected_paths": [
+   "wiki-en/Albert_Einstein.md",
+   "wiki-en/Bohr_model.md",
+   "wiki-en/Gustav_Hertz.md",
+   "wiki-en/James_Franck.md",
+   "wiki-en/Johannes_Stark.md",
+   "wiki-en/List_of_Nobel_laureates_in_Physics.md",
+   "wiki-en/Max_Planck.md",
+   "wiki-en/Niels_Bohr.md",
+   "wiki-en/Photoelectric_effect.md",
+   "wiki-en/Quantum_mechanics.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Multiple constraints | Post processing"
+ },
+ {
+  "id": "frames-234",
+  "input": "Which American actress, born the same year Denzel Washington won his first Best Actor in a Leading Role Academy Award, had a supporting role in the second season of the Netflix series \"You\"?",
+  "expected_output": "Jenna Ortega",
+  "expected_paths": [
+   "wiki-en/Ambyr_Childers.md",
+   "wiki-en/Carmela_Zumbado.md",
+   "wiki-en/Jenna_Ortega.md",
+   "wiki-en/List_of_awards_and_nominations_received_by_Denzel_Washington.md",
+   "wiki-en/Saffron_Burrows.md",
+   "wiki-en/Tati_Gabrielle.md",
+   "wiki-en/Victoria_Pedretti.md",
+   "wiki-en/You_(TV_series)_Season_2_(2019).md"
+  ],
+  "reasoning_type": "Numerical reasoning | Multiple constraints | Post processing | Temporal reasoning"
+ },
+ {
+  "id": "frames-303",
+  "input": "How many more full seasons already existed of the longest running cartoon television series ever in the United States of all time than seasons of \"X-Men: The Animated Series\" when Barack Obama was elected president of the United States. Show me your reasoning using a mathematical equation. Write out your answer in words, but give me the mathematical equation in numerical form.",
+  "expected_output": "Fourteen  19 - 5 = 14",
+  "expected_paths": [
+   "wiki-en/Barack_Obama.md",
+   "wiki-en/List_of_animated_television_series_by_episode_count.md",
+   "wiki-en/The_Simpsons.md",
+   "wiki-en/X-Men__The_Animated_Series.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Multiple constraints | Post processing | Temporal reasoning"
+ },
+ {
+  "id": "frames-462",
+  "input": "Since the turn of the 21st century, there has only been one year in which the Pulitzer Prize for Fiction has not been awarded. Among the finalists that year, one novel was published posthumously. The author of this posthumous publication is best known for a different novel published 15 years prior. The opening lines of this book later inspired a song by a band. The name of this band can be determined with the following calculation: find the age of the author on January 1 of the year the latter book was published, add four, and subtract the sum from the year this author was a Pulitzer Prize finalist. The name of this band was inspired by yet another book. What is the name of this book and its author?",
+  "expected_output": "On the Road by Jack Kerouac",
+  "expected_paths": [
+   "wiki-en/David_Foster_Wallace.md",
+   "wiki-en/Infinite_Jest_Adaptations.md",
+   "wiki-en/Pulitzer_Prize_for_Fiction.md",
+   "wiki-en/The_1975.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Multiple constraints | Temporal reasoning"
+ },
+ {
+  "id": "frames-6",
+  "input": "I have an element in mind and would like you to identify the person it was named after. Here's a clue: The element's atomic number is 9 higher than that of an element discovered by the scientist who discovered Zirconium in the same year.",
+  "expected_output": "Mendelevium is named after Dmitri Mendeleev.",
+  "expected_paths": [
+   "wiki-en/Martin_Heinrich_Klaproth.md",
+   "wiki-en/Mendelevium.md",
+   "wiki-en/Periodic_table.md",
+   "wiki-en/Uranium.md",
+   "wiki-en/Zirconium.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Multiple constraints | Temporal reasoning"
+ },
+ {
+  "id": "frames-808",
+  "input": "Two famous modernist writers were born and died on the same year. Who were they, which of them was alive for the longest, and by how many days?",
+  "expected_output": "Virginia Woolf and James Joyce. Virginia Woolf lived 82 days longer.",
+  "expected_paths": [
+   "wiki-en/James_Joyce.md",
+   "wiki-en/List_of_modernist_writers.md",
+   "wiki-en/Virginia_Woolf.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Multiple constraints | Temporal reasoning"
+ },
+ {
+  "id": "frames-125",
+  "input": "How many days after the United States release of the record holder for largest sweep at the 2004 Oscars was the death of that movie's cinematographer?",
+  "expected_output": "4149 days",
+  "expected_paths": [
+   "wiki-en/Andrew_Lesnie.md",
+   "wiki-en/List_of_Academy_Award_records.md",
+   "wiki-en/The_Lord_of_the_Rings__The_Return_of_the_King.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Multiple constraints | Temporal reasoning"
+ },
+ {
+  "id": "frames-317",
+  "input": "The man who owned The Washington Post in 1932 broke the trust established by his father to gain control of the paper, only to run into the ground, lose it, and get committed to a psychiatric hospital where he died. How many days after his death did the man who purchased it in 1933 die?",
+  "expected_output": "6563 days",
+  "expected_paths": [
+   "wiki-en/Edward_Beale_McLean.md",
+   "wiki-en/Eugene_Meyer_(financier).md",
+   "wiki-en/The_Washington_Post.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Multiple constraints | Temporal reasoning"
+ },
+ {
+  "id": "frames-423",
+  "input": "What was the age difference at their deaths (in years) between Edgar Allan Poe and his rival, Rufus Wilmot Griswold, multiplied by 100?",
+  "expected_output": "200",
+  "expected_paths": [
+   "wiki-en/Edgar_Allan_Poe.md",
+   "wiki-en/Rufus_Wilmot_Griswold.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Post processing"
+ },
+ {
+  "id": "frames-577",
+  "input": "As of 1 August 2024, How many more seasons did Outrageous Fortune have compared to bro'Town?",
+  "expected_output": "1",
+  "expected_paths": [
+   "wiki-en/Bro'Town.md",
+   "wiki-en/Outrageous_Fortune_(TV_series).md"
+  ],
+  "reasoning_type": "Numerical reasoning | Post processing"
+ },
+ {
+  "id": "frames-158",
+  "input": "As of 2024, how many total Academy award nominations has the the man who won the Academy award for best actor one year before 1999 received?",
+  "expected_output": "12",
+  "expected_paths": [
+   "wiki-en/70th_Academy_Awards.md",
+   "wiki-en/Jack_Nicholson.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Post processing | Temporal reasoning"
+ },
+ {
+  "id": "frames-533",
+  "input": "As of August 3rd 2024, how many countries are full members of the council that oversees the sport that Henry Simonds plays?",
+  "expected_output": "12",
+  "expected_paths": [
+   "wiki-en/Cricket_Governance.md",
+   "wiki-en/Henry_Simonds.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Tabular reasoning"
+ },
+ {
+  "id": "frames-453",
+  "input": "What is the English meaning of the name of the smaller of the two constellations which resides in the middle of the Summer Triangle?",
+  "expected_output": "Arrow.",
+  "expected_paths": [
+   "wiki-en/Sagitta.md",
+   "wiki-en/Summer_Triangle.md",
+   "wiki-en/Vulpecula.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Tabular reasoning"
+ },
+ {
+  "id": "frames-784",
+  "input": "In the three summer Olympics held in Europe between 1984 and 2020, how many more times did Australia place above South Korea in the final medal rankings?",
+  "expected_output": "Once.",
+  "expected_paths": [
+   "wiki-en/Australia_at_the_Olympics.md",
+   "wiki-en/South_Korea_at_the_Olympics.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Tabular reasoning"
+ },
+ {
+  "id": "frames-117",
+  "input": "I am thinking of a province that has the smallest land area in it's particular country, but also has the the 10th largest population.  This country has 10 provinces.  This province joined the country in 1873.  What is the scientific name of the provincial flower?",
+  "expected_output": "Cypripedium Acaule",
+  "expected_paths": [
+   "wiki-en/Cypripedium_acaule.md",
+   "wiki-en/Prince_Edward_Island.md",
+   "wiki-en/Province.md",
+   "wiki-en/Provinces_and_territories_of_Canada.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Tabular reasoning | Multiple constraints"
+ },
+ {
+  "id": "frames-60",
+  "input": "This individual won a Best Director Award at the 33rd Japan Academy Prize ceremony and is known for having directed a film that briefly surpassed the Godfather as the highest-grossing film in Japan for a short time. Which film was longer - The Godfather or his film - and by how many minutes?",
+  "expected_output": "The Godfather (1972) was longer than Submersion in Japan (1973) by 32 minutes.",
+  "expected_paths": [
+   "wiki-en/Daisaku_Kimura.md",
+   "wiki-en/Japan_Academy_Film_Prize.md",
+   "wiki-en/Submersion_of_Japan.md",
+   "wiki-en/The_Godfather.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Tabular reasoning | Multiple constraints"
+ },
+ {
+  "id": "frames-702",
+  "input": "An episode of the first season of the show Digimon had an English air date exactly 2 years before 9/11 - what Digimon destroyed the Black Gear in that episode?",
+  "expected_output": "Kabuterimon",
+  "expected_paths": [
+   "wiki-en/Digimon.md",
+   "wiki-en/Digimon_Adventure_(1999_TV_series).md",
+   "wiki-en/List_of_Digimon_Adventure_(1999_TV_series)_episodes.md",
+   "wiki-en/September_11_attacks.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Tabular reasoning | Multiple constraints"
+ },
+ {
+  "id": "frames-79",
+  "input": "The actor known for playing Kenny \"Shammy\" Shamberg in Magnum P.I. was born how days before the Apollo 11 moon landing?",
+  "expected_output": "844 days.",
+  "expected_paths": [
+   "wiki-en/Apollo_11_Mission.md",
+   "wiki-en/Christopher_Thornton.md",
+   "wiki-en/Magnum_P.I._(2018_TV_series).md"
+  ],
+  "reasoning_type": "Numerical reasoning | Tabular reasoning | Multiple constraints | Post processing"
+ },
+ {
+  "id": "frames-242",
+  "input": "NASA launched an Apollo mission a year after the Stonewall Riots. How many collective children did the astronauts onboard that mission have?",
+  "expected_output": "8",
+  "expected_paths": [
+   "wiki-en/Fred_Haise.md",
+   "wiki-en/Jack_Swigert.md",
+   "wiki-en/Jim_Lovell.md",
+   "wiki-en/List_of_Apollo_missions.md",
+   "wiki-en/Stonewall_riots.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Tabular reasoning | Multiple constraints | Post processing | Temporal reasoning"
+ },
+ {
+  "id": "frames-118",
+  "input": "As of 1st January 2023, If I am 7 years younger than the eldest granddaughter of the female monarch with the longest reign in confirmed history was at the time of the monarch's death, how old am I?",
+  "expected_output": "34",
+  "expected_paths": [
+   "wiki-en/Anne,_Princess_Royal.md",
+   "wiki-en/Charles_III.md",
+   "wiki-en/Elizabeth_II.md",
+   "wiki-en/List_of_longest-reigning_monarchs.md",
+   "wiki-en/Prince_Andrew,_Duke_of_York.md",
+   "wiki-en/Prince_Edward,_Duke_of_Edinburgh.md",
+   "wiki-en/Zara_Tindall.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Tabular reasoning | Multiple constraints | Post processing | Temporal reasoning"
+ },
+ {
+  "id": "frames-304",
+  "input": "What year was the person born who was Prime Minister of The United Kingdom during the year that the first African American ran for president of the United States?",
+  "expected_output": "1792",
+  "expected_paths": [
+   "wiki-en/John_Russell,_1st_Earl_Russell.md",
+   "wiki-en/List_of_African-American_United_States_presidential_and_vice_presidential_candidates__~_text=In_1848,_Frederick_Douglass.md",
+   "wiki-en/List_of_prime_ministers_of_the_United_Kingdom.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Tabular reasoning | Multiple constraints | Temporal reasoning"
+ },
+ {
+  "id": "frames-388",
+  "input": "Who had their twenty-first number one hit on the US Billboard Hot Country Songs chart the same week Carly Rae Jepsen hit #39 on the Australia ARIA Top 50 Singles chart?",
+  "expected_output": "Kenny Chesney",
+  "expected_paths": [
+   "wiki-en/Call_Me_Maybe_Year-end_charts.md",
+   "wiki-en/List_of_Billboard_number-one_country_songs_of_2012.md",
+   "wiki-en/Reality_(Kenny_Chesney_song).md"
+  ],
+  "reasoning_type": "Numerical reasoning | Tabular reasoning | Multiple constraints | Temporal reasoning"
+ },
+ {
+  "id": "frames-521",
+  "input": "How many England caps were won by university rugby teammates Will Carling, Chris Oti, and Andy Mullins? Round your answer to the nearest ten.",
+  "expected_output": "90",
+  "expected_paths": [
+   "wiki-en/Andy_Mullins_(rugby_union).md",
+   "wiki-en/Chris_Oti.md",
+   "wiki-en/Will_Carling.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Tabular reasoning | Post processing"
+ },
+ {
+  "id": "frames-321",
+  "input": "Emory Kristof, the photographer who helped find the Titanic's wreckage, shares an alma mater with a co-creator of Seinfeld. How many years separate their births?",
+  "expected_output": "5 years",
+  "expected_paths": [
+   "wiki-en/Emory_Kristof.md",
+   "wiki-en/Larry_David.md",
+   "wiki-en/University_of_Maryland,_College_Park_Notable_alumni.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Tabular reasoning | Post processing | Temporal reasoning"
+ },
+ {
+  "id": "frames-343",
+  "input": "Which month had the third-lowest mean daily minimum temperature (recorded from 1876–1905) in the Japanese city which in 1720 was estimated to be the largest in the world?",
+  "expected_output": "December.",
+  "expected_paths": [
+   "wiki-en/Edo.md",
+   "wiki-en/List_of_largest_cities_throughout_history.md",
+   "wiki-en/Tokyo.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Tabular reasoning | Temporal reasoning"
+ },
+ {
+  "id": "frames-717",
+  "input": "Who placed 2nd and 3rd against Katharina Molitor in her World Winning Championship, and what was the difference between the final gold and silver throws, and silver and bronze throws?",
+  "expected_output": "Katharina Molitor - 67.69m 1.56m difference Lü Huihui - 66.13m 0.34m difference Sunette Viljoen - 65.79m",
+  "expected_paths": [
+   "wiki-en/2015_World_Championships_in_Athletics_–_Women's_javelin_throw.md",
+   "wiki-en/Katharina_Molitor.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Temporal reasoning"
+ },
+ {
+  "id": "frames-362",
+  "input": "What NBA team was founded three years before the Apollo 11 crew landed on the moon?",
+  "expected_output": "The Chicago Bulls",
+  "expected_paths": [
+   "wiki-en/Moon_landing.md",
+   "wiki-en/National_Basketball_Association.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Temporal reasoning"
+ },
+ {
+  "id": "frames-246",
+  "input": "Consider the following three people:  1. Edmund, who turned 10 on the day of the Battle of Hastings 2. Edward, who turned 12 on the day that Guy Fawkes was executed 3. Eddie, who turned 14 on the day of the London 2012 Summer Olympics opening ceremony  Who would be oldest: Edmund on the day King Henry I of England died, Edward on the day of the Battle of Naseby, or Eddie on the day Liz Truss announced her resignation as Conservative Party leader?",
+  "expected_output": "Edmund",
+  "expected_paths": [
+   "wiki-en/2012_Summer_Olympics_opening_ceremony.md",
+   "wiki-en/Battle_of_Hastings.md",
+   "wiki-en/Battle_of_Naseby.md",
+   "wiki-en/Guy_Fawkes.md",
+   "wiki-en/Henry_I_of_England.md",
+   "wiki-en/Liz_Truss.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Temporal reasoning"
+ },
+ {
+  "id": "frames-548",
+  "input": "How many years after Anton Grylewicz's date of birth was the second SpongeBob Squarepants movie released? Round down to the nearest year (e.g. January 1999 to December 2000 = 1 year, despite being closer to 2).",
+  "expected_output": "130",
+  "expected_paths": [
+   "wiki-en/Anton_Grylewicz.md",
+   "wiki-en/SpongeBob_SquarePants_Franchise.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Temporal reasoning"
+ },
+ {
+  "id": "frames-274",
+  "input": "How many more letters does the name of the city that the director of \"Whiplash\" (2014) was born in have compared the name of the city in which the film first premiered?",
+  "expected_output": "2",
+  "expected_paths": [
+   "wiki-en/2014_Sundance_Film_Festival.md",
+   "wiki-en/Damien_Chazelle.md",
+   "wiki-en/Whiplash_(2014_film)_.md"
+  ],
+  "reasoning_type": "Post processing"
+ },
+ {
+  "id": "frames-128",
+  "input": "Name the teams in alphabetical order that every AL MVP from Texas Rangers retired from as of August 2024.",
+  "expected_output": "Cleveland Indians, New York Yankees, Texas Rangers, Toronto Blue Jays",
+  "expected_paths": [
+   "wiki-en/Alex_Rodriguez.md",
+   "wiki-en/Iván_Rodríguez.md",
+   "wiki-en/Jeff_Burroughs.md",
+   "wiki-en/Josh_Hamilton.md",
+   "wiki-en/Juan_González_(baseball).md",
+   "wiki-en/Texas_Rangers_award_winners_and_league_leaders.md"
+  ],
+  "reasoning_type": "Post processing | Temporal reasoning"
+ },
+ {
+  "id": "frames-480",
+  "input": "Who was the president of the USA the year that the European Convention on Human Rights came into effect?",
+  "expected_output": "Dwight D Eisenhower",
+  "expected_paths": [
+   "wiki-en/European_Convention_on_Human_Rights.md",
+   "wiki-en/List_of_presidents_of_the_United_States_Presidents.md"
+  ],
+  "reasoning_type": "Tabular reasoning"
+ },
+ {
+  "id": "frames-597",
+  "input": "As of August 3rd 2024, what's the name of the university in the city right off exit 183 on I-94 in Michigan?",
+  "expected_output": "Eastern Michigan University",
+  "expected_paths": [
+   "wiki-en/Interstate_94_in_Michigan_.md",
+   "wiki-en/Ypsilanti,_Michigan.md"
+  ],
+  "reasoning_type": "Tabular reasoning"
+ },
+ {
+  "id": "frames-327",
+  "input": "As of August 4, 2024, what other idol groups, that are not NCT-related, is the only Canadian NCT member connected to?",
+  "expected_output": "SuperM",
+  "expected_paths": [
+   "wiki-en/Mark_Lee_(singer).md",
+   "wiki-en/NCT_(group)_Members.md"
+  ],
+  "reasoning_type": "Tabular reasoning"
+ },
+ {
+  "id": "frames-97",
+  "input": "In the Eurovision Song Contest 2024, one country scored a combined total (jury and televoting results) of 268 - as did another country in the contest the year before. Which countries are they?",
+  "expected_output": "Italy and Norway",
+  "expected_paths": [
+   "wiki-en/Eurovision_Song_Contest_2023.md",
+   "wiki-en/Eurovision_Song_Contest_2024.md"
+  ],
+  "reasoning_type": "Tabular reasoning"
+ },
+ {
+  "id": "frames-651",
+  "input": "What key signature was the song that was number one on the Billboard Hot 100 on June 8, 2002 performed in?",
+  "expected_output": "C major",
+  "expected_paths": [
+   "wiki-en/Foolish_(Ashanti_song).md",
+   "wiki-en/List_of_Billboard_Hot_100_number_ones_of_2002.md"
+  ],
+  "reasoning_type": "Tabular reasoning"
+ },
+ {
+  "id": "frames-386",
+  "input": "The starship USS Enterprise has a registry number containing the founding year of what Ivy League university?",
+  "expected_output": "Yale University",
+  "expected_paths": [
+   "wiki-en/Ivy_League.md",
+   "wiki-en/USS_Enterprise_(NCC-1701).md"
+  ],
+  "reasoning_type": "Tabular reasoning | Multiple constraints"
+ },
+ {
+  "id": "frames-251",
+  "input": "I remember reading a book in elementary school that I LOVED and I want to read it to my daughter. The problem is I can't remember the title. I know that when I first read it, it had recently won a Caldecott Medal. I have another memory from around the same time period of watching the Sydney Summer Olympics. All I remember about the plot is that it was based on a true story and set in the winter time. Can you help me remember the title?",
+  "expected_output": "Snowflake Bentley",
+  "expected_paths": [
+   "wiki-en/2000_Summer_Olympics.md",
+   "wiki-en/Caldecott_Medal_Recipients.md",
+   "wiki-en/Snowflake_Bentley_(book).md"
+  ],
+  "reasoning_type": "Tabular reasoning | Multiple constraints"
+ },
+ {
+  "id": "frames-292",
+  "input": "Out of every team that has won at least one official global Valorant tournament, which team has also won at least one League of Legends World Championship and at least one CS:GO Major Championship as of 2024?",
+  "expected_output": "Fnatic",
+  "expected_paths": [
+   "wiki-en/Counter-Strike_Major_Championships.md",
+   "wiki-en/League_of_Legends_World_Championship.md",
+   "wiki-en/Valorant_Champions_Tour.md"
+  ],
+  "reasoning_type": "Tabular reasoning | Multiple constraints"
+ },
+ {
+  "id": "frames-46",
+  "input": "As of August 1, 2024, what is the largest city of the 9th largest country by land area in Europe?",
+  "expected_output": "The largest city of the 9th largest country in Europe is Warsaw.",
+  "expected_paths": [
+   "wiki-en/List_of_European_countries_by_area.md",
+   "wiki-en/Poland.md"
+  ],
+  "reasoning_type": "Tabular reasoning | Multiple constraints"
+ },
+ {
+  "id": "frames-336",
+  "input": "In the town where the most successful American Ace of World War 2 to survive that war was born, there is a college. What was the name and percentage of the largest demographic of full and part time students attending that college in 2020?",
+  "expected_output": "Black/African American, 80%.",
+  "expected_paths": [
+   "wiki-en/Bessemer,_Alabama.md",
+   "wiki-en/David_McCampbell.md",
+   "wiki-en/Lawson_State_Community_College.md",
+   "wiki-en/List_of_World_War_II_aces_from_the_United_States.md"
+  ],
+  "reasoning_type": "Tabular reasoning | Multiple constraints"
+ },
+ {
+  "id": "frames-146",
+  "input": "Rosie Ruiz was disqualified from the Boston Marathon. The subsequent winner placed in what position of the 1988 Grandma's Marathon?",
+  "expected_output": "Jacqueline Gareau placed first in the 1988 Grandma's Marathon.",
+  "expected_paths": [
+   "wiki-en/Boston_Marathon_Rosie_Ruiz,_the_impostor.md",
+   "wiki-en/Jacqueline_Gareau.md"
+  ],
+  "reasoning_type": "Tabular reasoning | Multiple constraints"
+ },
+ {
+  "id": "frames-201",
+  "input": "What is the atomic number in roman numerals for the element that has the same symbol as the first two letters of the 23rd most populous city (as of 2024) of the country represented between Italy and China at the World Showcase in Epcot?",
+  "expected_output": "LXXIX",
+  "expected_paths": [
+   "wiki-en/Epcot.md",
+   "wiki-en/Gold.md",
+   "wiki-en/List_of_cities_in_Germany_by_population.md"
+  ],
+  "reasoning_type": "Tabular reasoning | Multiple constraints | Post processing"
+ },
+ {
+  "id": "frames-214",
+  "input": "I'm thinking of an Actor that won an Oscar for Best Supporting Actor two years after being nominated for the same award, but not winning.  The same year that the actor won the Oscar, the Actor also won a BAFTA in the same category and for the same film.  The Actor also won a Tony award in 1974.",
+  "expected_output": "Christopher Plummer",
+  "expected_paths": [
+   "wiki-en/28th_Tony_Awards.md",
+   "wiki-en/Academy_Award_for_Best_Supporting_Actor.md",
+   "wiki-en/BAFTA_Award_for_Best_Actor_in_a_Supporting_Role.md",
+   "wiki-en/List_of_awards_and_nominations_received_by_Christopher_Plummer.md"
+  ],
+  "reasoning_type": "Tabular reasoning | Multiple constraints | Post processing | Temporal reasoning"
+ },
+ {
+  "id": "frames-656",
+  "input": "In 2000, Michel von Tell drove a Toyota and placed sixth in an event. Who placed first that same year, and what car were they driving?",
+  "expected_output": "Charles Muhanji in a Subaru Impreza WRX",
+  "expected_paths": [
+   "wiki-en/Michel_von_Tell.md",
+   "wiki-en/Rwanda_Mountain_Gorilla_Rally.md"
+  ],
+  "reasoning_type": "Tabular reasoning | Multiple constraints | Temporal reasoning"
+ },
+ {
+  "id": "frames-171",
+  "input": "Which player scored 20 goals in the English Premier League in the 2006-2007 season and won 'Chelsea Players Player of the Year' award in 2007?",
+  "expected_output": "Didier Drogba scored 20 goals in the the 2006-2007 English Premier League season and won the  'Chelsea Players Player of the Year' award in 2007.",
+  "expected_paths": [
+   "wiki-en/2006–07_FA_Premier_League.md",
+   "wiki-en/Didier_Drogba_Honours.md"
+  ],
+  "reasoning_type": "Tabular reasoning | Multiple constraints | Temporal reasoning"
+ },
+ {
+  "id": "frames-297",
+  "input": "What song topped Billboard magazine's Top 30 chart in the same year that the first documented case of a person being hit and surviving a meteorite occurred?",
+  "expected_output": "Little Things Mean a Lot by Kitty Kallen",
+  "expected_paths": [
+   "wiki-en/Ann_Elizabeth_Fowler_Hodges.md",
+   "wiki-en/Billboard_year-end_top_30_singles_of_1954.md"
+  ],
+  "reasoning_type": "Tabular reasoning | Multiple constraints | Temporal reasoning"
+ },
+ {
+  "id": "frames-640",
+  "input": "What are the sizes of the two islands in Crater Lake in acres?",
+  "expected_output": "Phantom Ship is 2.3 acres. Wizard Island is 315.85 acres.",
+  "expected_paths": [
+   "wiki-en/Phantom_Ship_(island).md",
+   "wiki-en/Wizard_Island.md"
+  ],
+  "reasoning_type": "Tabular reasoning | Post processing"
+ },
+ {
+  "id": "frames-727",
+  "input": "Who was the team manager for Lee Jae-won's only football season as of January 1, 2024?",
+  "expected_output": "Yasuyuki Kishino",
+  "expected_paths": [
+   "wiki-en/2015_J3_League.md",
+   "wiki-en/Kataller_Toyama.md",
+   "wiki-en/Lee_Jae-won_(footballer,_born_1992).md"
+  ],
+  "reasoning_type": "Tabular reasoning | Temporal reasoning"
+ },
+ {
+  "id": "frames-563",
+  "input": "In 1994, Linus Roache starred in Priest. Who composed the music on his next film?",
+  "expected_output": "Edward Shearmur",
+  "expected_paths": [
+   "wiki-en/Linus_Roache.md",
+   "wiki-en/Priest_(1994_film).md",
+   "wiki-en/The_Wings_of_the_Dove_(1997_film).md"
+  ],
+  "reasoning_type": "Tabular reasoning | Temporal reasoning"
+ }
+]

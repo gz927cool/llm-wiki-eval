@@ -1,0 +1,11 @@
+{
+  "_note": "噪声带（KTD6）：单轮跑分两配置组的组间差小于带宽即'噪声区不可判'（R5），compare_runs.py 自动标注。按 (dataset, metric) 参数化；带宽是单轮方差量级，定带依据复跑实测——frames_small 起步值取句子级剧本单轮方差实测 ±0.07 量级。无带记录的组合拒绝自动标注优劣（'无噪声带记录，不可自动判'）；AnswerCorrectness 是 LLM 裁判指标、方差量级不同，未定带前不参与自动判读。",
+  "bands": {
+    "frames_small": {
+      "RetrievalHitRate@8": 0.07,
+      "RetrievalMRR@8": 0.07,
+      "DocRecall@8": 0.07,
+      "CitationRecall": 0.07
+    }
+  }
+}

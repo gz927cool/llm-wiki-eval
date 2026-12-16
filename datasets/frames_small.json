@@ -1,0 +1,306 @@
+[
+ {
+  "id": "frames-404",
+  "input": "What famous film maker once provided editorial assistance for a 90s documentary on Mongolian-Tuvan throat singing before directing a series of superhero movies?",
+  "expected_output": "Christopher Nolan",
+  "expected_paths": [
+   "wiki-en/Christopher_Nolan.md",
+   "wiki-en/Genghis_Blues.md",
+   "wiki-en/Tuvan_throat_singing.md"
+  ],
+  "reasoning_type": "Multiple constraints",
+  "source_tags": [
+   "q-frames-404"
+  ]
+ },
+ {
+  "id": "frames-724",
+  "input": "Gifts to children from Krampus are principally composed of what element?",
+  "expected_output": "Krampus may give children a wooden rute or coal. They are both mostly composed of carbon.",
+  "expected_paths": [
+   "wiki-en/Coal.md",
+   "wiki-en/Krampus.md",
+   "wiki-en/Wood.md"
+  ],
+  "reasoning_type": "Multiple constraints",
+  "source_tags": [
+   "q-frames-724"
+  ]
+ },
+ {
+  "id": "frames-661",
+  "input": "What year was the first Uber employee born?",
+  "expected_output": "1983",
+  "expected_paths": [
+   "wiki-en/Ryan_Graves_(businessman).md",
+   "wiki-en/Uber.md"
+  ],
+  "reasoning_type": "Multiple constraints",
+  "source_tags": [
+   "q-frames-661"
+  ]
+ },
+ {
+  "id": "frames-698",
+  "input": "The manager Pep Guardiola won the Premier League four years in a row with a football club whose owners are from a country whose main export in 2009 was which raw material?",
+  "expected_output": "Oil.  ('Oil' is fine here but related words from the Wikipedia article (link 6) are also acceptable, such as 'petroleum')",
+  "expected_paths": [
+   "wiki-en/Abu_Dhabi_United_Group.md",
+   "wiki-en/City_Football_Group.md",
+   "wiki-en/Economy_of_the_United_Arab_Emirates.md",
+   "wiki-en/Manchester_City_F.C..md",
+   "wiki-en/Pep_Guardiola.md",
+   "wiki-en/United_Arab_Emirates.md"
+  ],
+  "reasoning_type": "Multiple constraints",
+  "source_tags": [
+   "q-frames-698"
+  ]
+ },
+ {
+  "id": "frames-110",
+  "input": "As of 1st August 2024, Are the actors who play Summer and Luke in the OC in anything else together?",
+  "expected_output": "Yes, Nashville series 5.",
+  "expected_paths": [
+   "wiki-en/Chris_Carmack.md",
+   "wiki-en/Rachel_Bilson.md",
+   "wiki-en/The_O.C..md"
+  ],
+  "reasoning_type": "Multiple constraints",
+  "source_tags": [
+   "q-frames-110"
+  ]
+ },
+ {
+  "id": "frames-167",
+  "input": "Who is married to the actor who plays Imdad Khan in the film version of The Wonderful Story of Henry Sugar, as of August 1, 2024 ?",
+  "expected_output": "Daniela Lavender",
+  "expected_paths": [
+   "wiki-en/Ben_Kingsley.md",
+   "wiki-en/The_Wonderful_Story_of_Henry_Sugar_(film).md"
+  ],
+  "reasoning_type": "Multiple constraints",
+  "source_tags": [
+   "q-frames-167"
+  ]
+ },
+ {
+  "id": "frames-532",
+  "input": "Who was number 3 on the 1976-77 NBA World Champions team?",
+  "expected_output": "Herm Gilliam",
+  "expected_paths": [
+   "wiki-en/1976–77_Portland_Trail_Blazers_season.md",
+   "wiki-en/1977_NBA_Finals.md"
+  ],
+  "reasoning_type": "Multiple constraints | Post processing",
+  "source_tags": [
+   "q-frames-532"
+  ]
+ },
+ {
+  "id": "frames-259",
+  "input": "American author Joan Didion's second fiction novel has a film adaptation. The director of this film is the uncle of a famous pop singer This pop singer once famously sang a song with lyrics describing a combustible-containing device. This song received nominations for Best Pop Solo Performance and Record of the Year at the 54th Annual Grammy Awards. This song was inspired by another book. What is the name of the song and the book that inspired it?",
+  "expected_output": "Firework by Katy Perry was inspired by \"On the Road\" by Jack Kerouac",
+  "expected_paths": [
+   "wiki-en/Frank_Perry.md",
+   "wiki-en/Joan_Didion.md",
+   "wiki-en/Katy_Perry.md",
+   "wiki-en/List_of_awards_and_nominations_received_by_Katy_Perry_Awards_and_nominations.md",
+   "wiki-en/Play_It_as_It_Lays.md",
+   "wiki-en/Play_It_as_It_Lays_(film).md"
+  ],
+  "reasoning_type": "Multiple constraints | Post processing | Temporal reasoning",
+  "source_tags": [
+   "q-frames-259"
+  ]
+ },
+ {
+  "id": "frames-504",
+  "input": "Concerning just the winners between 2019 and 2024, which Pulitzer Prize-winning author was born in Maryland?",
+  "expected_output": "Barbara Kingsolver",
+  "expected_paths": [
+   "wiki-en/Barbara_Kingsolver.md",
+   "wiki-en/Colson_Whitehead.md",
+   "wiki-en/Hernan_Diaz_(writer).md",
+   "wiki-en/Jayne_Anne_Phillips.md",
+   "wiki-en/Joshua_Cohen_(writer).md",
+   "wiki-en/Louise_Erdrich.md",
+   "wiki-en/Pulitzer_Prize_for_Fiction.md",
+   "wiki-en/Richard_Powers.md"
+  ],
+  "reasoning_type": "Multiple constraints | Temporal reasoning",
+  "source_tags": [
+   "q-frames-504"
+  ]
+ },
+ {
+  "id": "frames-374",
+  "input": "How old was Russian vodka tycoon Yuri Shefler when Serene, the yacht he commissioned, was delivered to him?",
+  "expected_output": "43",
+  "expected_paths": [
+   "wiki-en/Serene_(yacht).md",
+   "wiki-en/Yuri_Shefler.md"
+  ],
+  "reasoning_type": "Numerical reasoning",
+  "source_tags": [
+   "q-frames-374"
+  ]
+ },
+ {
+  "id": "frames-226",
+  "input": "Who were the first two women who won the Nobel Prize, in any category, who were also mothers?",
+  "expected_output": "Marie Curie and Grazia Deledda",
+  "expected_paths": [
+   "wiki-en/Grazia_Deledda.md",
+   "wiki-en/Irène_Joliot-Curie.md",
+   "wiki-en/List_of_female_Nobel_laureates.md",
+   "wiki-en/Marie_Curie.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Multiple constraints",
+  "source_tags": [
+   "q-frames-226"
+  ]
+ },
+ {
+  "id": "frames-324",
+  "input": "Which Nobel laureates in Physics between 1901 and 1920 made contributions to quantum theory, and what were their specific contributions? List the laureates and their respective contributions.",
+  "expected_output": "Several Nobel laureates in Physics between 1901 and 1920 made significant contributions to quantum theory. Here are the laureates and their specific contributions:  1. **Max Planck (1918)** - Planck is considered the father of quantum theory. He introduced the idea of energy quanta and derived Planck's radiation law, which describes the electromagnetic radiation emitted by a black body in thermal equilibrium.     2. **Albert Einstein (1921)** - Although awarded the Nobel Prize in 1921, Einstein made crucial contributions to quantum theory with his explanation of the photoelectric effect, which demonstrated the particle nature of light.  3. **Niels Bohr (1922)** - Bohr received his Nobel Prize for his contributions to our understanding of atomic structure and radiation. His Bohr model of the atom incorporated quantum theory and explained how electrons could have stable orbits.  4. **Johannes Stark (1919)** - Stark was awarded the Nobel Prize for his discovery of the Doppler effect in canal rays and the splitting of spectral lines in electric fields (the Stark effect), both phenomena that provided insights into atomic structure and quantum mechanics.  5. **James Franck and Gustav Hertz (1925)** - Franck and Hertz's Nobel Prize was awarded for their experiments on electron impacts in atoms, which confirmed quantum energy levels within atoms.",
+  "expected_paths": [
+   "wiki-en/Albert_Einstein.md",
+   "wiki-en/Bohr_model.md",
+   "wiki-en/Gustav_Hertz.md",
+   "wiki-en/James_Franck.md",
+   "wiki-en/Johannes_Stark.md",
+   "wiki-en/List_of_Nobel_laureates_in_Physics.md",
+   "wiki-en/Max_Planck.md",
+   "wiki-en/Niels_Bohr.md",
+   "wiki-en/Photoelectric_effect.md",
+   "wiki-en/Quantum_mechanics.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Multiple constraints | Post processing",
+  "source_tags": [
+   "q-frames-324"
+  ]
+ },
+ {
+  "id": "frames-234",
+  "input": "Which American actress, born the same year Denzel Washington won his first Best Actor in a Leading Role Academy Award, had a supporting role in the second season of the Netflix series \"You\"?",
+  "expected_output": "Jenna Ortega",
+  "expected_paths": [
+   "wiki-en/Ambyr_Childers.md",
+   "wiki-en/Carmela_Zumbado.md",
+   "wiki-en/Jenna_Ortega.md",
+   "wiki-en/List_of_awards_and_nominations_received_by_Denzel_Washington.md",
+   "wiki-en/Saffron_Burrows.md",
+   "wiki-en/Tati_Gabrielle.md",
+   "wiki-en/Victoria_Pedretti.md",
+   "wiki-en/You_(TV_series)_Season_2_(2019).md"
+  ],
+  "reasoning_type": "Numerical reasoning | Multiple constraints | Post processing | Temporal reasoning",
+  "source_tags": [
+   "q-frames-234"
+  ]
+ },
+ {
+  "id": "frames-6",
+  "input": "I have an element in mind and would like you to identify the person it was named after. Here's a clue: The element's atomic number is 9 higher than that of an element discovered by the scientist who discovered Zirconium in the same year.",
+  "expected_output": "Mendelevium is named after Dmitri Mendeleev.",
+  "expected_paths": [
+   "wiki-en/Martin_Heinrich_Klaproth.md",
+   "wiki-en/Mendelevium.md",
+   "wiki-en/Periodic_table.md",
+   "wiki-en/Uranium.md",
+   "wiki-en/Zirconium.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Multiple constraints | Temporal reasoning",
+  "source_tags": [
+   "q-frames-6"
+  ]
+ },
+ {
+  "id": "frames-423",
+  "input": "What was the age difference at their deaths (in years) between Edgar Allan Poe and his rival, Rufus Wilmot Griswold, multiplied by 100?",
+  "expected_output": "200",
+  "expected_paths": [
+   "wiki-en/Edgar_Allan_Poe.md",
+   "wiki-en/Rufus_Wilmot_Griswold.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Post processing",
+  "source_tags": [
+   "q-frames-423"
+  ]
+ },
+ {
+  "id": "frames-158",
+  "input": "As of 2024, how many total Academy award nominations has the the man who won the Academy award for best actor one year before 1999 received?",
+  "expected_output": "12",
+  "expected_paths": [
+   "wiki-en/70th_Academy_Awards.md",
+   "wiki-en/Jack_Nicholson.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Post processing | Temporal reasoning",
+  "source_tags": [
+   "q-frames-158"
+  ]
+ },
+ {
+  "id": "frames-784",
+  "input": "In the three summer Olympics held in Europe between 1984 and 2020, how many more times did Australia place above South Korea in the final medal rankings?",
+  "expected_output": "Once.",
+  "expected_paths": [
+   "wiki-en/Australia_at_the_Olympics.md",
+   "wiki-en/South_Korea_at_the_Olympics.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Tabular reasoning",
+  "source_tags": [
+   "q-frames-784"
+  ]
+ },
+ {
+  "id": "frames-117",
+  "input": "I am thinking of a province that has the smallest land area in it's particular country, but also has the the 10th largest population.  This country has 10 provinces.  This province joined the country in 1873.  What is the scientific name of the provincial flower?",
+  "expected_output": "Cypripedium Acaule",
+  "expected_paths": [
+   "wiki-en/Cypripedium_acaule.md",
+   "wiki-en/Prince_Edward_Island.md",
+   "wiki-en/Province.md",
+   "wiki-en/Provinces_and_territories_of_Canada.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Tabular reasoning | Multiple constraints",
+  "source_tags": [
+   "q-frames-117"
+  ]
+ },
+ {
+  "id": "frames-79",
+  "input": "The actor known for playing Kenny \"Shammy\" Shamberg in Magnum P.I. was born how days before the Apollo 11 moon landing?",
+  "expected_output": "844 days.",
+  "expected_paths": [
+   "wiki-en/Apollo_11_Mission.md",
+   "wiki-en/Christopher_Thornton.md",
+   "wiki-en/Magnum_P.I._(2018_TV_series).md"
+  ],
+  "reasoning_type": "Numerical reasoning | Tabular reasoning | Multiple constraints | Post processing",
+  "source_tags": [
+   "q-frames-79"
+  ]
+ },
+ {
+  "id": "frames-118",
+  "input": "As of 1st January 2023, If I am 7 years younger than the eldest granddaughter of the female monarch with the longest reign in confirmed history was at the time of the monarch's death, how old am I?",
+  "expected_output": "34",
+  "expected_paths": [
+   "wiki-en/Anne,_Princess_Royal.md",
+   "wiki-en/Charles_III.md",
+   "wiki-en/Elizabeth_II.md",
+   "wiki-en/List_of_longest-reigning_monarchs.md",
+   "wiki-en/Prince_Andrew,_Duke_of_York.md",
+   "wiki-en/Prince_Edward,_Duke_of_Edinburgh.md",
+   "wiki-en/Zara_Tindall.md"
+  ],
+  "reasoning_type": "Numerical reasoning | Tabular reasoning | Multiple constraints | Post processing | Temporal reasoning",
+  "source_tags": [
+   "q-frames-118"
+  ]
+ }
+]

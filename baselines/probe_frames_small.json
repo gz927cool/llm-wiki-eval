@@ -1,0 +1,38 @@
+{
+ "dataset": "frames_small",
+ "dataset_fp": "81bfd9c5b5b4",
+ "probe_ids": [
+  "frames-404",
+  "frames-532",
+  "frames-259",
+  "frames-504",
+  "frames-374",
+  "frames-226",
+  "frames-324",
+  "frames-234",
+  "frames-6",
+  "frames-423",
+  "frames-158",
+  "frames-784",
+  "frames-117",
+  "frames-79",
+  "frames-118",
+  "frames-724",
+  "frames-661",
+  "frames-698",
+  "frames-110",
+  "frames-167"
+ ],
+ "embedding_model": "bge-m3",
+ "metrics": [
+  "DocRecall",
+  "RetrievalHitRate",
+  "RetrievalMRR"
+ ],
+ "scores": {
+  "RetrievalHitRate": 1.0,
+  "RetrievalMRR": 0.875,
+  "DocRecall": 0.881547619047619
+ },
+ "date": "2026-11-16"
+}
