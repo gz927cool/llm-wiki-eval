@@ -1,22 +1,22 @@
 # -*- coding: utf-8 -*-
-"""逐题 CitationRecall 缺口归因分解（自 .tmp/frames_small_recall_breakdown.py 升格，R11）。
+"""逐题 CitationRecall 缺口归因分解。
 
 对每题每个期望文档分类（五类口径与临时脚本一致）：
   cited        引用命中（解析成功）
   fmt          引用里有但格式未解析（F9 伪影——_unparsed 行真提及该文档名）
-  read_uncited 会话 Read 过该文件但引用里没有
-  hit_unread   只在 kb_search 结果里露出过，agent 未 Read 未引用
+  read_uncited 会话用 kb_read 读过该文件但引用里没有
+  hit_unread   只在 kb_search 结果里露出过，未读未引用
   nosurface    全程未出现（向量检索基底未召回）
 
-会话轨迹按 e2e 记录内会话锚（session_log 字段）直取——升格取代临时脚本的
-~/.claude 轨迹目录扫描与 input 前缀匹配；无锚或轨迹已失的题显式跳过并列出：
+会话轨迹按评测记录内会话锚（session_log 字段）直取；无锚或轨迹已失的题显式跳过并列出：
 缺轨迹时 read_uncited / hit_unread / nosurface 三类无法区分，硬算只会把缺口
-错记到 nosurface。期望路径口径显式选择（golden=数据集原值，B 轮；resolved=
-resolve 产物，C 轮），resolved 口径沿用 quota_ablation 的落实性护栏（missing
-非零退出，不静默回落）。
+错记到 nosurface。口径按真实使用形态：读没读过只认 kb_read，本地 Read / Grep 不是知识证据。
+
+期望路径一律取解析结果文件（评测栈就绪时按正文指纹解析写出，B 态、C 态同一原则）；
+解析文件缺失或有 missing 就退出，不回落到 golden 的原始路径。
 
 用法（仓库根）：
-  .venv/Scripts/python.exe tests/evals/scripts/recall_breakdown.py --dataset frames_small --tag c --expected resolved
+  .venv/Scripts/python.exe tests/evals/scripts/recall_breakdown.py --dataset frames_small --tag b
 """
 import argparse
 import json
@@ -29,10 +29,10 @@ EVALS = os.path.normpath(os.path.join(_HERE, ".."))
 REPO = os.path.normpath(os.path.join(EVALS, "..", ".."))
 sys.path.insert(0, _HERE)
 sys.path.insert(0, EVALS)
-from fingerprints import results_path  # noqa: E402  e2e 结果路径唯一构造点（与 runner 同键）
-from wiki_consumption import session_log_abs  # noqa: E402  会话锚解析的唯一定义点（KTD9）
-# quota_ablation（resolved 口径装载）顶层引入 deepeval 且 import 即设沙箱 env——
-# 只有 main 的 resolved 分支需要它，延到用点导入，纯函数归因可脱离该依赖单测
+from expected_paths import load as load_resolved  # noqa: E402
+from expected_paths import missing_docs, resolved_path  # noqa: E402
+from runs import RunNotFound, current_results  # noqa: E402  最近一次运行的指针（runner 写）
+from wiki_consumption import is_wiki_path, session_log_abs  # noqa: E402  会话锚解析的唯一定义点
 
 CATS = ("cited", "fmt", "read_uncited", "hit_unread", "nosurface")
 
@@ -41,7 +41,7 @@ _NAMECH = re.compile(r"[A-Za-z0-9_.\-]")
 
 
 def read_docs(raw: str) -> set[str]:
-    """轨迹里 Read 过的知识文档名集合（index 派生物与 wiki 学习包不计）。"""
+    """轨迹里用 kb_read 读过的知识文档名集合（index 派生物与 wiki 学习包不计）。"""
     docs = set()
     for line in raw.splitlines():
         try:
@@ -51,11 +51,13 @@ def read_docs(raw: str) -> set[str]:
         if e.get("type") != "assistant":
             continue
         for blk in (e.get("message") or {}).get("content") or []:
-            if isinstance(blk, dict) and blk.get("type") == "tool_use" and blk.get("name") == "Read":
-                fp = str((blk.get("input") or {}).get("file_path", ""))
-                base = os.path.basename(fp)
-                if "index" not in base and "wiki" not in fp:
-                    docs.add(base)
+            if not (isinstance(blk, dict) and blk.get("type") == "tool_use"
+                    and blk.get("name") == "mcp__kb__kb_read"):
+                continue
+            fp = str((blk.get("input") or {}).get("path", ""))
+            base = os.path.basename(fp.replace("\\", "/"))
+            if "index" not in base and not is_wiki_path(fp):
+                docs.add(base)
     return docs
 
 
@@ -109,27 +111,28 @@ def classify_run(run: dict, raw: str, expected: list[str]) -> tuple[dict, list]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dataset", default="frames_small")
-    ap.add_argument("--tag", default="", help="结果文件标记（与 run_e2e --tag 同键定位缓存）")
-    ap.add_argument("--expected", choices=["golden", "resolved"], default="golden",
-                    help="期望路径口径：golden=数据集原值（B 轮）；resolved=.tmp/<dataset>/resolved.json（C 轮）")
+    ap.add_argument("--tag", default="b", help="库状态 b 或 c（与 run_e2e --tag 同键）")
     args = ap.parse_args()
 
-    results_p = results_path(args.dataset, args.tag)
-    if not os.path.exists(results_p):
-        print(f"✖ 无 e2e 结果缓存 {results_p}（先跑 run_e2e.py --dataset {args.dataset} --tag {args.tag}）")
+    resolved_file = resolved_path(args.dataset, args.tag)
+    if not os.path.exists(resolved_file):
+        print(f"✖ 缺少期望路径解析结果 {resolved_file}（评测栈就绪时会写出来）")
+        return 1
+    resolved = load_resolved(resolved_file)
+    miss = missing_docs(resolved)
+    if miss:
+        print(f"✖ 期望路径解析有 missing（{len(miss)} 篇），归因会把缺口错记到 nosurface："
+              f"例如 {[p for _, p in miss[:3]]}")
+        return 1
+    expected_of = {gid: r["expected_paths"] for gid, r in resolved.items()}
+
+    try:
+        results_p = current_results(args.dataset, args.tag)
+    except RunNotFound as e:
+        print(f"✖ {e}")
         return 1
     with open(results_p, encoding="utf-8") as f:
         records = [json.loads(ln) for ln in f if ln.strip()]
-
-    with open(os.path.join(EVALS, "datasets", f"{args.dataset}.json"), encoding="utf-8") as f:
-        goldens = json.load(f)
-    if args.expected == "resolved":
-        # resolved 口径与 quota 消融/e2e 套件同源：missing 非空即非零退出，不回落 golden
-        from quota_ablation import resolve_expectations  # noqa: E402  延迟导入，见模块头注释
-        expected_of = resolve_expectations(
-            goldens, os.path.join(EVALS, ".tmp", args.dataset, "resolved.json"))
-    else:
-        expected_of = {g["id"]: g["expected_paths"] for g in goldens}
 
     agg = dict.fromkeys(CATS, 0)
     detail, skipped = [], []
@@ -149,7 +152,7 @@ def main() -> int:
             detail.append((rec["id"], d))
 
     total = sum(agg.values())
-    print(f"== {args.dataset}（tag={args.tag or '∅'}，{args.expected} 口径）：期望文档 {total} 个")
+    print(f"== {args.dataset}（状态 {args.tag}，期望路径取解析结果）：期望文档 {total} 个")
     if total:
         for k in CATS:
             print(f"   {k:13s} {agg[k]:3d} ({agg[k] / total:.1%})")

@@ -35,13 +35,22 @@ def _raw(p) -> str:
 # ---------- read_docs（轨迹 Read 采集）----------
 
 def test_read_docs_collects_basenames_excluding_index_and_wiki(tmp_path):
-    """Read 的知识文档按 basename 入集合；index 派生物与 wiki 学习包不计。"""
+    """kb_read 读过的知识文档按 basename 入集合；index 派生物与 wiki 学习包不计。"""
     f = _trajectory(tmp_path / "q1.jsonl", [
-        _tool_use_event("Read", {"file_path": "knowledge/news-zh/报道.md"}),
-        _tool_use_event("Read", {"file_path": "knowledge/x/index.md"}),
-        _tool_use_event("Read", {"file_path": "knowledge/wiki/概念.md"}),
+        _tool_use_event("mcp__kb__kb_read", {"path": "news-zh/报道.md"}),
+        _tool_use_event("mcp__kb__kb_read", {"path": "x/index.md"}),
+        _tool_use_event("mcp__kb__kb_read", {"path": "wiki/概念.md"}),
     ])
     assert read_docs(_raw(f)) == {"报道.md"}
+
+
+def test_read_docs_ignores_local_file_tools(tmp_path):
+    """本地 Read/Grep 不是知识证据：读没读过知识文档只认 kb_read。"""
+    f = _trajectory(tmp_path / "q3.jsonl", [
+        _tool_use_event("Read", {"file_path": "knowledge/x/a.md"}),
+        _tool_use_event("mcp__kb__kb_grep", {"pattern": "x", "glob_filter": "x/*.md"}),
+    ])
+    assert read_docs(_raw(f)) == set()
 
 
 def test_read_docs_tolerates_nonjson_and_non_assistant_lines(tmp_path):
@@ -49,7 +58,7 @@ def test_read_docs_tolerates_nonjson_and_non_assistant_lines(tmp_path):
     f = _trajectory(tmp_path / "q2.jsonl", [
         "not json",
         json.dumps({"type": "user", "message": {}}),
-        _tool_use_event("Read", {"file_path": "knowledge/x/a.md"}),
+        _tool_use_event("mcp__kb__kb_read", {"path": "x/a.md"}),
     ])
     assert read_docs(_raw(f)) == {"a.md"}
 
@@ -72,9 +81,9 @@ def _fmt(line: str) -> dict:
 
 
 def test_classify_run_all_five_categories(tmp_path):
-    """五类各落其位：cited/fmt 看引用，read_uncited 看 Read，hit_unread 看露出。"""
+    """五类各落其位：cited/fmt 看引用，read_uncited 看 kb_read，hit_unread 看露出。"""
     f = _trajectory(tmp_path / "q1.jsonl", [
-        _tool_use_event("Read", {"file_path": "knowledge/x/c.md"}),  # 读过没引 → read_uncited
+        _tool_use_event("mcp__kb__kb_read", {"path": "x/c.md"}),  # 读过没引 → read_uncited
         # kb_search 结果行：d.md 只在预览露出，未 Read 未引用 → hit_unread
         json.dumps({"type": "user", "content": "kb_search 命中 knowledge/x/d.md 片段预览"},
                    ensure_ascii=False),

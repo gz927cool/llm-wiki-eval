@@ -17,9 +17,15 @@
 语料页来自 prepare_frames 的原始缓存（.tmp/dl/frames_wiki_raw_cache.json）；题数或页数超出
 缓存已有的页时，先用 prepare_frames.fetch_raw 把缺的页抓进缓存再跑本脚本。
 
+给了 --output-dir <目录>：只把语料与清单写到 <目录>（knowledge/wiki-en/ 与
+manifest.json），入库的 golden 不动——重新生成的 golden 写到 <目录>/golden.json，
+有入库版本时与之比对，不一致就停下。评测栈的 B 态语料这样物化（目录约定见
+stack_layout.Stack.corpus_root）。
+
 用法：
   python tests/evals/scripts/prepare_frames_small.py                       # frames_small：20 题、100 页
   python tests/evals/scripts/prepare_frames_small.py --name frames_medium --limit 50 --corpus-cap 300
+  python tests/evals/scripts/prepare_frames_small.py --output-dir tests/evals/.tmp/frames_small-b
 """
 
 import argparse
@@ -35,15 +41,21 @@ import prepare_frames as pf  # noqa: E402  复用 load_tsv/row_links/slug_of/_ti
 from fingerprints import body_sha256  # noqa: E402  正文指纹共用口径（成员标签不进指纹）
 
 EVALS = os.path.normpath(os.path.join(_HERE, ".."))
+sys.path.insert(0, EVALS)
+from materialize import check_output_dir, guard_golden  # noqa: E402  golden 比对与输出目录的护栏
 
 
-def paths(name: str) -> dict:
-    """数据集名 → 落点（语料目录、指纹清单、golden 文件）。"""
-    sandbox = os.path.join(EVALS, ".tmp", name)
+def paths(name: str, output_dir: str = "") -> dict:
+    """数据集名 → 落点（语料目录、指纹清单、golden 文件）。
+
+    给了 output_dir：语料与清单都写到该目录，重新生成的 golden 写到其中的
+    golden.json（入库的 golden 不动，写完再与入库版本比对）。"""
+    sandbox = output_dir or os.path.join(EVALS, ".tmp", name)
     return {
         "corpus": os.path.join(sandbox, "knowledge", "wiki-en"),
         "manifest": os.path.join(sandbox, "manifest.json"),
-        "dataset": os.path.join(EVALS, "datasets", f"{name}.json"),
+        "dataset": (os.path.join(sandbox, "golden.json") if output_dir
+                    else os.path.join(EVALS, "datasets", f"{name}.json")),
     }
 
 
@@ -53,9 +65,14 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=20, help="golden 题数")
     ap.add_argument("--corpus-cap", type=int, default=100, help="语料页数上限")
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--output-dir", help="只把语料与清单写到这个目录，入库的 golden 不动（评测栈的 B 态语料）")
     args = ap.parse_args()
-    out = paths(args.name)
     rng = random.Random(args.seed)
+
+    # 输出位置：给了 --output-dir 就只写那里，入库的 golden 不动
+    if args.output_dir:
+        check_output_dir(args.output_dir, os.path.join(EVALS, ".tmp"))   # 只重置其中的语料子目录，但目录仍要落在 .tmp 里
+    out = paths(args.name, args.output_dir)
 
     with open(os.path.join(EVALS, "datasets", "frames.json"), encoding="utf-8") as f:
         goldens = json.load(f)
@@ -128,9 +145,13 @@ def main() -> None:
     with open(out["manifest"], "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)
         f.write("\n")
+    os.makedirs(os.path.dirname(out["dataset"]), exist_ok=True)
     with open(out["dataset"], "w", encoding="utf-8") as f:
         json.dump(sampled, f, ensure_ascii=False, indent=1)
         f.write("\n")
+    tracked = paths(args.name)["dataset"]   # 入库的 golden；没有入库版本的数据集无从比对
+    if args.output_dir and os.path.exists(tracked):
+        guard_golden(out["dataset"], tracked)
     n_paths = sum(len(g["expected_paths"]) for g in sampled)
     print(f"golden: {len(sampled)} 题（期望路径共 {n_paths}，平均 {n_paths / len(sampled):.1f}）→ {out['dataset']}")
     print(f"指纹清单: {len(manifest)} 篇 → {out['manifest']}")

@@ -1,36 +1,52 @@
 # -*- coding: utf-8 -*-
-"""wiki 消费率离线分析（R12：只读离线件，不动 kb_search/kb_read 采集面）。
+"""wiki 消费率离线分析（只读离线件）。
 
-合并升格自两支临时脚本（.tmp/frames_small_wiki_q.py + frames_small_wiki_use.py）：
-统计一轮 e2e 里消费 knowledge/wiki/ 学习包的会话占比，并把消费明细映射回题目。
-临时脚本靠 retrieval[:20] 类排序启发式把 ~/.claude 轨迹目录映射回 (run, id)，
-升格后改为按 e2e 记录内会话锚（session_log 字段，runner 写入，见 KTD9）直取
-轨迹；无锚记录（旧缓存轮、超时占位）与锚指向文件已失的记录显式跳过并列出，
-不猜。轨迹即 run_one 落盘的 headless claude stream-json 原始 stdout。
+统计一轮评测里消费了 wiki 学习包（库内 wiki/ 目录）的会话占比，并把消费明细映射回题目。
+口径按真实使用形态：只认 kb 动词——kb_read / kb_grep / kb_glob / kb_ls 的入参里出现
+wiki/ 开头的库内路径算一次涉 wiki 的调用，kb_read 读的 wiki 页进清单。本地 Read / Grep /
+Glob 不是知识证据，不计（拿本地工具查知识库是效率轴单独报的误用）。wiki-en 是外部语料，
+不算学习包。
+
+按评测记录内的会话锚（session_log 字段，runner 写入）直取轨迹；无锚记录与锚指向文件
+已失的记录显式跳过并列出，不猜。轨迹即 runner 落盘的会话 stream-json 原始 stdout。
+结果文件按「最近一次运行」指针定位。
 
 用法（仓库根）：
-  .venv/Scripts/python.exe tests/evals/scripts/wiki_consumption.py --dataset frames_small --tag c
+  .venv/Scripts/python.exe tests/evals/scripts/wiki_consumption.py --dataset frames_small --tag b
 """
+
 import argparse
 import json
 import os
-import re
 import sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 EVALS = os.path.normpath(os.path.join(_HERE, ".."))
 REPO = os.path.normpath(os.path.join(EVALS, "..", ".."))
 sys.path.insert(0, _HERE)
-from fingerprints import results_path  # noqa: E402  e2e 结果路径唯一构造点（与 runner 同键）
+sys.path.insert(0, EVALS)
+from runs import RunNotFound, current_results  # noqa: E402  最近一次运行的指针（runner 写）
 
-WIKI = re.compile(r"knowledge[/\\]wiki[/\\]")  # 工具入参里的 wiki 学习包路径（斜杠两写都认）
+KB_PREFIX = "mcp__kb__"
+# 入参里带库内路径的 kb 动词，以及各自哪个入参是路径
+WIKI_PATH_ARGS = {"kb_read": ("path",), "kb_grep": ("glob_filter", "path"),
+                  "kb_glob": ("pattern", "path"), "kb_ls": ("path",)}
+
+
+def _library_path(value: str) -> str:
+    """库内相对路径的规范写法：正斜杠分隔、不带 knowledge/ 前缀。"""
+    p = str(value).replace("\\", "/")
+    return p[len("knowledge/"):] if p.startswith("knowledge/") else p
+
+
+def is_wiki_path(value: str) -> bool:
+    """是不是 wiki 学习包里的路径：以 wiki/ 开头才是；wiki-en 一类不算。"""
+    return _library_path(value).startswith("wiki/")
 
 
 def wiki_use(path: str) -> tuple[int, list[str]]:
-    """一条轨迹的 wiki 消费观测量：(涉 wiki 的工具调用次数, Read 的 wiki 页清单)。
+    """一条轨迹的 wiki 消费观测量：(涉 wiki 的 kb 动词调用次数, kb_read 读过的 wiki 页清单)。
 
-    口径保留自临时脚本：任何 tool_use 入参 JSON 里出现 knowledge/wiki/ 计一次
-    hit；Read 的路径含 wiki 即消费，wiki-en 是外部语料不算 OKF 学习包。
     逐行解析容错非 JSON 行——轨迹是 CLI 原始 stdout，可能混横幅与残行。
     """
     hits, reads = 0, []
@@ -44,13 +60,16 @@ def wiki_use(path: str) -> tuple[int, list[str]]:
         for blk in (e.get("message") or {}).get("content") or []:
             if not (isinstance(blk, dict) and blk.get("type") == "tool_use"):
                 continue
+            name = str(blk.get("name") or "")
             inp = blk.get("input") or {}
-            if blk.get("name") == "Read":
-                fp = str(inp.get("file_path", ""))
-                if "wiki" in fp and "wiki-en" not in fp:
-                    reads.append(fp)
-            if WIKI.search(json.dumps(inp, ensure_ascii=False)):
+            if not name.startswith(KB_PREFIX) or not isinstance(inp, dict):
+                continue
+            args = WIKI_PATH_ARGS.get(name[len(KB_PREFIX):], ())
+            touched = [_library_path(inp[k]) for k in args if inp.get(k) and is_wiki_path(inp[k])]
+            if touched:
                 hits += 1
+                if name == KB_PREFIX + "kb_read":
+                    reads.append(touched[0])
     return hits, reads
 
 
@@ -88,12 +107,13 @@ def analyze(records: list[dict], repo_root: str) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dataset", default="frames_small")
-    ap.add_argument("--tag", default="", help="结果文件标记（与 run_e2e --tag 同键定位缓存）")
+    ap.add_argument("--tag", default="b", help="库状态 b 或 c（与 run_e2e --tag 同键）")
     args = ap.parse_args()
 
-    results_p = results_path(args.dataset, args.tag)
-    if not os.path.exists(results_p):
-        print(f"✖ 无 e2e 结果缓存 {results_p}（先跑 run_e2e.py --dataset {args.dataset} --tag {args.tag}）")
+    try:
+        results_p = current_results(args.dataset, args.tag)
+    except RunNotFound as e:
+        print(f"✖ {e}")
         return 1
     with open(results_p, encoding="utf-8") as f:
         records = [json.loads(ln) for ln in f if ln.strip()]
@@ -104,8 +124,8 @@ def main() -> int:
     n_reads = sum(len(r["reads"]) for r in rows)
     print(f"缓存键 → {os.path.basename(results_p)}｜记录 {len(records)} 条"
           f"（有锚 {len(rows)}，跳过 {len(skipped)}）")
-    print(f"工具调用涉 knowledge/wiki/ 的会话 {len(consumed)}/{len(rows)}"
-          f"（消费率 {len(consumed) / len(rows):.1%}），Read wiki 页 {n_reads} 次")
+    print(f"kb 动词调用涉 wiki/ 的会话 {len(consumed)}/{len(rows)}"
+          f"（消费率 {len(consumed) / len(rows):.1%}），kb_read 读 wiki 页 {n_reads} 次")
     for r in consumed:
         print(f"  {r['id']} | hit {r['hits']} | {sorted(set(r['reads']))}")
     if skipped:

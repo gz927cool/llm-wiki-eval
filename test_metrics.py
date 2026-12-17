@@ -65,5 +65,35 @@ class TestDocRecall(unittest.TestCase):
         self.assertEqual(DocRecall(k=8).__name__, "DocRecall@8")
 
 
+class TestCitationValidity(unittest.TestCase):
+    """引用有效性经读取函数核对文件（评测栈形态下文件只在容器里，经 MCP 读）。"""
+
+    def _measure(self, citations, files):
+        from deepeval.test_case import LLMTestCase
+        from metrics import CitationValidity
+        m = CitationValidity()
+        m.measure(LLMTestCase(input="q", actual_output="a", additional_metadata={
+            "citations": citations, "read_file": files.get if files else None}))
+        return m
+
+    def test_reads_through_reader_and_normalizes_prefix(self):
+        files = {"a.md": "# 标题\n\n正文\n"}
+        m = self._measure([{"path": "knowledge/a.md", "heading": "标题", "line_start": 1, "line_end": 3}], files)
+        self.assertEqual(m.score, 1.0)
+
+    def test_missing_file_and_bad_lines_are_invalid(self):
+        files = {"a.md": "# 标题\n\n正文\n"}
+        m = self._measure([{"path": "gone.md", "heading": "", "line_start": 1, "line_end": 1},
+                           {"path": "a.md", "heading": "标题", "line_start": 1, "line_end": 99}], files)
+        self.assertEqual(m.score, 0.0)
+        self.assertIn("路径不存在", m.reason)
+        self.assertIn("行号越界", m.reason)
+
+    def test_without_reader_scores_zero_with_reason(self):
+        m = self._measure([{"path": "a.md", "heading": "", "line_start": 1, "line_end": 1}], None)
+        self.assertEqual(m.score, 0.0)
+        self.assertIn("未提供读文件方式", m.reason)
+
+
 if __name__ == "__main__":
     unittest.main()

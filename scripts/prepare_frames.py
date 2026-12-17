@@ -263,6 +263,35 @@ def _title_of(url: str) -> str:
     return urllib.parse.unquote(url.rsplit("/", 1)[-1]).replace("_", " ")
 
 
+def source_tag_of(gid: str) -> str:
+    """一道 golden 题的源头标签：q-<题 id>（golden 的 source_tags 字段记的就是它）。"""
+    return f"q-{gid}"
+
+
+def page_tags_of(sampled: list[dict]) -> dict[str, list[str]]:
+    """语料页（slug）→ 把它列为期望页的那些 golden 题的源头标签。
+
+    物化时写进页面文件头，模拟成员给文件打的源头标签；干扰页不带标签。
+    """
+    out: dict[str, list[str]] = {}
+    for g in sampled:
+        for p in g.get("expected_paths") or []:
+            slug = p[:-3].rsplit("/", 1)[-1]
+            tag = source_tag_of(g["id"])
+            if tag not in out.setdefault(slug, []):
+                out[slug].append(tag)
+    return out
+
+
+def tags_frontmatter(tags: list[str]) -> str:
+    """标签写成文件头 frontmatter（tags 行内数组），后面直接接正文。
+
+    写法对齐产品端的读取规则（mcp/kb/rebuild_vectors.read_tags）：首行 ---、
+    闭合 ---、`tags: [a, b]` 行内数组。
+    """
+    return "---\ntags: [" + ", ".join(tags) + "]\n---\n"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=150, help="抽样题数")

@@ -13,7 +13,7 @@ import sys
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, "scripts"))  # wiki_consumption 在 scripts/ 子目录
 
-from wiki_consumption import analyze, session_log_abs, wiki_use  # noqa: E402
+from wiki_consumption import analyze, is_wiki_path, session_log_abs, wiki_use  # noqa: E402
 
 
 def _tool_use_event(name: str, input_: dict) -> str:
@@ -22,12 +22,14 @@ def _tool_use_event(name: str, input_: dict) -> str:
         {"type": "tool_use", "name": name, "input": input_}]}}, ensure_ascii=False)
 
 
-WIKI_READ = _tool_use_event("Read", {"file_path": "knowledge/wiki/概念.md"})
-PLAIN_READ = _tool_use_event("Read", {"file_path": "knowledge/news-zh/报道.md"})
-WIKI_EN_READ = _tool_use_event("Read", {"file_path": "knowledge/wiki-en/frame.md"})
+WIKI_READ = _tool_use_event("mcp__kb__kb_read", {"path": "wiki/概念.md"})
+PLAIN_READ = _tool_use_event("mcp__kb__kb_read", {"path": "news-zh/报道.md"})
+WIKI_EN_READ = _tool_use_event("mcp__kb__kb_read", {"path": "wiki-en/frame.md"})
 WIKI_SEARCH = _tool_use_event("mcp__kb__kb_search", {"query": "概念", "limit": 8})
-# hit 口径：任何工具调用入参里出现 knowledge/wiki/ 路径（如 Grep 的 path 参数）
-WIKI_GREP = _tool_use_event("Grep", {"pattern": "x", "path": "knowledge/wiki/概念"})
+# hit 口径：kb 动词的入参里出现 wiki/ 开头的库内路径
+WIKI_GREP = _tool_use_event("mcp__kb__kb_grep", {"pattern": "x", "glob_filter": "wiki/概念*"})
+# 本地工具误用：不算消费，由效率轴单独报
+LOCAL_READ = _tool_use_event("Read", {"file_path": "knowledge/wiki/概念.md"})
 
 
 def _trajectory(p, lines) -> str:
@@ -35,15 +37,15 @@ def _trajectory(p, lines) -> str:
     return str(p)
 
 
-# ---------- wiki_use（轨迹解析，口径保留自临时脚本）----------
+# ---------- wiki_use（轨迹解析）----------
 
 def test_wiki_use_counts_hits_and_reads(tmp_path):
-    """涉 knowledge/wiki/ 的工具调用计 hit，Read 的 wiki 页入清单；wiki-en 排除。"""
+    """kb 动词入参里涉 wiki/ 的调用计 hit，kb_read 的 wiki 页入清单；wiki-en 与本地工具不计。"""
     f = _trajectory(tmp_path / "q1.jsonl",
-                    [WIKI_READ, PLAIN_READ, WIKI_EN_READ, WIKI_GREP, WIKI_SEARCH])
+                    [WIKI_READ, PLAIN_READ, WIKI_EN_READ, WIKI_GREP, WIKI_SEARCH, LOCAL_READ])
     hits, reads = wiki_use(f)
-    assert hits == 2  # WIKI_READ 的 file_path + WIKI_GREP 的 path
-    assert reads == ["knowledge/wiki/概念.md"]  # wiki-en 是外部语料，不算 OKF 学习包
+    assert hits == 2  # WIKI_READ 的 path + WIKI_GREP 的 glob_filter
+    assert reads == ["wiki/概念.md"]  # wiki-en 是外部语料，不算 OKF 学习包
 
 
 def test_wiki_use_tolerates_nonjson_lines(tmp_path):
@@ -51,7 +53,14 @@ def test_wiki_use_tolerates_nonjson_lines(tmp_path):
     f = _trajectory(tmp_path / "q2.jsonl",
                     ["not json", json.dumps({"type": "user", "message": {}}), WIKI_READ])
     hits, reads = wiki_use(f)
-    assert (hits, reads) == (1, ["knowledge/wiki/概念.md"])
+    assert (hits, reads) == (1, ["wiki/概念.md"])
+
+
+def test_is_wiki_path_accepts_prefix_and_backslash_only_for_the_pack():
+    """库内相对路径以 wiki/ 开头才是学习包；带 knowledge/ 前缀、反斜杠分隔也认，wiki-en 不算。"""
+    assert is_wiki_path("wiki/概念.md") and is_wiki_path("knowledge/wiki/概念.md")
+    assert is_wiki_path("wiki\\概念.md")
+    assert not is_wiki_path("wiki-en/frame.md") and not is_wiki_path("news-zh/报道.md")
 
 
 # ---------- session_log_abs（KTD9 会话锚解析）----------
@@ -92,7 +101,7 @@ def test_anchored_records_map_to_transcripts(tmp_path):
     """带会话锚的记录按锚取轨迹，映射回题目：q1 消费 wiki，q2 未消费。"""
     out = analyze(_records(tmp_path), str(tmp_path))
     rows = {r["id"]: r for r in out["rows"]}
-    assert rows["q1"]["hits"] == 2 and rows["q1"]["reads"] == ["knowledge/wiki/概念.md"]
+    assert rows["q1"]["hits"] == 2 and rows["q1"]["reads"] == ["wiki/概念.md"]
     assert rows["q2"]["hits"] == 0 and rows["q2"]["reads"] == []
 
 

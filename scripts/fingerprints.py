@@ -1,16 +1,18 @@
 # -*- coding: utf-8 -*-
-"""三指纹与评测缓存键——指纹键控缓存的单一计算入口（R4）。
+"""评测缓存键——指纹键控缓存的单一计算入口（R4）。
 
-KTD4 定案的三来源：
+缓存文件名七段，任一变动即不同文件，旧结果不会冒充新配置的跑分：
 - 数据集指纹 = golden JSON 文件内容 sha256；
-- 语料指纹 = 沙箱 manifest（path→sha256）聚合哈希；manifest 缺席时依次回落
+- 语料指纹 = 物化清单 manifest（path→sha256）聚合哈希；manifest 缺席时依次回落
   golden 侧 expected_docs 指纹、knowledge/ 原文树正文哈希——保证任何数据集
   （如 crud_rag 既无 manifest 又无 golden 指纹）都有稳定键；
-- 剧本指纹 = skills/kb-retrieval/ 剧本文件内容哈希。
-缓存键另含嵌入模型 id（模型变更同样移动跑分）。指纹入缓存文件名段：
-指纹不同即不同文件，天然不复用旧缓存冒充新跑分。
+- 剧本指纹 = skills/kb-retrieval/ 剧本文件内容哈希（会话经 --plugin-dir 读的就是这些文件）；
+- 指引指纹 = 传给会话的常驻指引文件的内容哈希；
+- 镜像编号 = 被测服务镜像的 image ID 前段（服务端代码变了即换键）；
+- 模型 = 会话用的模型；最后可带状态标记（b / c）。
+探针与进程内套件另用嵌入模型 id 做自己的键段（embedding_model_id）。
 
-runner 写缓存、四个 deepeval 套件读缓存，都经 results_path 构造同名文件——
+runner 写缓存、评测套件与分析件读缓存，都经 results_path 构造同名文件——
 "同步换键"由共用此函数保证，不靠各处手拼文件名。纯函数、stdlib-only。
 """
 
@@ -106,31 +108,50 @@ def skill_fp(skill_dir: str = SKILL_DIR) -> str:
     return _aggregate(entries)
 
 
-def embedding_model_id(emb_path: str) -> str:
-    """缓存键的嵌入模型段：embedding.json 的 model 字段，清洗成文件名安全字符。"""
-    with open(emb_path, encoding="utf-8") as f:
-        model = (json.load(f).get("model") or "").strip()
-    safe = re.sub(r"[^A-Za-z0-9._-]", "_", model)[:32]
+def safe_segment(text: str) -> str:
+    """缓存文件名里的一段：非 A-Za-z0-9._- 的字符换成下划线，截前 32 位；空串给 no-model。"""
+    safe = re.sub(r"[^A-Za-z0-9._-]", "_", (text or "").strip())[:32]
     return safe or "no-model"
 
 
-def cache_name(dataset: str, dseg: str, cseg: str, sseg: str,
+def file_fp(path: str) -> str:
+    """单个文件内容的 sha256（短段）——指引指纹用它。"""
+    with open(path, "rb") as f:
+        return _short(hashlib.sha256(f.read()).hexdigest())
+
+
+def embedding_model_id(emb_path: str) -> str:
+    """探针与进程内套件的嵌入模型键段：embedding.json 的 model 字段，清洗成文件名安全字符。"""
+    with open(emb_path, encoding="utf-8") as f:
+        model = (json.load(f).get("model") or "").strip()
+    return safe_segment(model)
+
+
+def cache_name(dataset: str, dseg: str, cseg: str, sseg: str, gseg: str, iseg: str,
                model: str, tag: str = "") -> str:
-    """缓存文件名：dataset.数据集段.语料段.剧本段.模型段[.tag].jsonl。"""
-    parts = [dataset, dseg, cseg, sseg, model]
+    """缓存文件名：dataset.数据集段.语料段.剧本段.指引段.镜像段.模型段[.tag].jsonl。"""
+    parts = [dataset, dseg, cseg, sseg, gseg, iseg, model]
     if tag:
         parts.append(tag)
     return ".".join(parts) + ".jsonl"
 
 
-def results_path(dataset: str, tag: str = "", *, evals_root: str = EVALS,
+def results_path(dataset: str, tag: str = "", *, corpus_root: str, guide_path: str,
+                 image_key: str, model: str, evals_root: str = EVALS,
                  skill_dir: str = SKILL_DIR) -> str:
-    """指纹键控的评测缓存路径——runner 写、四套件读，同键锁步的唯一定义点。"""
+    """指纹键控的评测缓存路径——runner 写、评测套件与分析件读，同键锁步的唯一定义点。
+
+    corpus_root 是物化目录（含 manifest.json 与 knowledge/），guide_path 是传给会话的
+    常驻指引文件，image_key 是被测服务镜像的编号，model 是会话用的模型。
+    """
     golden = os.path.join(evals_root, "datasets", f"{dataset}.json")
     with open(golden, encoding="utf-8") as f:
         goldens = json.load(f)
-    emb = os.path.join(evals_root, ".tmp", dataset, "state", "embedding.json")
     name = cache_name(dataset, dataset_fp(golden),
-                      corpus_fp(os.path.join(evals_root, ".tmp", dataset), goldens),
-                      skill_fp(skill_dir), embedding_model_id(emb), tag)
+                      corpus_fp(corpus_root, goldens),
+                      skill_fp(skill_dir),
+                      file_fp(guide_path),
+                      image_key,
+                      safe_segment(model),
+                      tag)
     return os.path.join(evals_root, ".tmp", "e2e", name)

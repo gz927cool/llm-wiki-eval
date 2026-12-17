@@ -1,28 +1,27 @@
 # -*- coding: utf-8 -*-
-"""端到端评测 runner：headless claude 驱动 kb-retrieval 检索纪律，回收回答与引用。
+"""检索 runner：在评测栈上起真实成员会话答题，回收回答与引用。
 
-每道 golden 题起一次 `claude -p` 会话：
-- MCP 只挂沙箱 kb server（--strict-mcp-config，隔离部署库注册）；
-- 工具白名单只读（Read/Grep/Glob + kb_search/kb_status），写工具禁用；
-- cwd = 沙箱根目录（knowledge/ 相对可及），KB_* env 指向沙箱（插件钩子同源）；
-- 回答末尾要求输出 [CITATIONS] 引用块，逐行 路径#标题#行号范围。
+每道 golden 题起一次会话，会话按真实成员会话装配（见 tests/evals/session.py）：
+- 被测服务是评测栈——容器里的 kb-mcp（见 kb_stack.py），开跑前先过设施自检；
+- 技能来自仓库（--plugin-dir），常驻指引是 platform/agent-md/成员版-Agent.md；
+- 模型由 --model 显式指定，没有缺省值；
+- 开头事件核对不符即停（退出码 3）；模型接口错误、超时的会话不落盘，下次运行重试——
+  跑完打印「落盘 X / 目标 N 题」，有题没落盘时退出码是 5（评测套件遇到不完整的结果也会退出）；
+- 回答末尾要求输出 [CITATIONS] 引用块，逐行 路径#标题路径#行号范围（库内相对路径）。
 
-产物（JSONL，按 id 幂等缓存，可断点续跑）：tests/evals/.tmp/e2e/<指纹键控名>.jsonl
-（文件名段含数据集/语料/剧本指纹与嵌入模型 id，见 fingerprints.py——指纹不同即
-不同文件，旧缓存天然不复用；四个 deepeval 套件读同一键）
-轮末另落一份时间戳留档副本到 .tmp/e2e/archive/（KTD5）：主缓存被复跑覆盖后
-前一轮仍可对读；复跑按需发起（R6），组间差小于噪声带时的判读见 compare_runs.py
-每行：{id, input, answer, citations: [{path, heading, line_start, line_end}],
-       duration_s, tools: {工具名: 次数},   ← 效率轴观测量，stream-json 轨迹解析，不依赖自报
-       session_log}   ← 会话锚（KTD9）：该题轨迹落盘的仓库相对路径，离线分析件
-                        （wiki_consumption / recall_breakdown）按锚直取轨迹；
-                        旧缓存记录无此字段，消费者显式跳过，不再依赖目录扫描猜映射
+产物（JSONL，按 id 幂等缓存，可断点续跑）：tests/evals/.tmp/e2e/<七段缓存键>.jsonl
+——数据集、语料、剧本、指引、镜像五段指纹，加模型与状态，见 fingerprints.py。评测套件
+与分析件经「最近一次运行」指针定位它（runs.py）。轮末另落一份时间戳留档副本到
+.tmp/e2e/archive/（前一轮被覆盖后仍可对读）；每题的会话轨迹落 .tmp/e2e/sessions/，
+记录内带仓库相对路径锚（离线分析件按锚直取轨迹）。
+每行：{id, input, answer, citations, returncode, duration_s, tools, denied, errors,
+       skill_loaded, efficiency, assembly, cost_usd, usage, session_log, …}
 
 用法：
-  python tests/evals/scripts/run_e2e.py --dataset crud_rag --limit 3   # 调试
-  python tests/evals/scripts/run_e2e.py --dataset crud_rag --limit 20  # 试跑
-  python tests/evals/scripts/run_e2e.py --dataset frames_small --tag c --force  # 复跑（R6：前轮已自动留档）
-  python tests/evals/scripts/run_e2e.py --dataset frames_small --probe  # 探针（分钟级确定性回归，见 run_probe）
+  python tests/evals/scripts/run_e2e.py --dataset frames_small --tag b --model <模型>   # 全量
+  python tests/evals/scripts/run_e2e.py --dataset frames_small --tag b --model <模型> --limit 2   # 调试
+  python tests/evals/scripts/run_e2e.py --dataset frames_small --tag b --model <模型> --force   # 复跑
+  python tests/evals/scripts/run_e2e.py --dataset frames_small --probe   # 探针（分钟级确定性回归）
 """
 
 import argparse
@@ -30,7 +29,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import time
 
@@ -38,41 +36,26 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 EVALS = os.path.normpath(os.path.join(_HERE, ".."))
 sys.path.insert(0, EVALS)
 sys.path.insert(0, _HERE)
-from fingerprints import (corpus_fp, dataset_fp, embedding_model_id,  # noqa: E402
-                          results_path)  # 指纹键控缓存路径（单一构造点）
-from kb_sandbox import MCP_KB, SandboxKB, _ENV_KEYS  # noqa: E402  env 键表与沙箱路径
+from fingerprints import corpus_fp, dataset_fp, embedding_model_id, file_fp, results_path, skill_fp  # noqa: E402
+from kb_sandbox import MCP_KB, SandboxKB  # noqa: E402  探针模式用（进程内沙箱，不走评测栈）
+from kb_stack import ensure_tokens, git_commit, image_key  # noqa: E402
+from runs import write_pointer  # noqa: E402
+from selfcheck import run_all  # noqa: E402
+from session import RETRIEVAL_PROMPT, assembly_block, guide_path, run_session, should_persist  # noqa: E402
+from stack_layout import Stack  # noqa: E402
 
 REPO = os.path.normpath(os.path.join(EVALS, "..", ".."))
-VENV_PY = os.path.join(REPO, ".venv", "Scripts", "python.exe")
-KB_SERVER = os.path.join(REPO, "mcp", "kb", "server.py")
 E2E_DIR = os.path.join(EVALS, ".tmp", "e2e")
-ARCHIVE_DIR = os.path.join(E2E_DIR, "archive")  # 时间戳留档目录（KTD5），与规范缓存并存
-SESSIONS_DIR = os.path.join(E2E_DIR, "sessions")  # 无头会话轨迹落盘（KTD9 会话锚的锚点，不入库）
+ARCHIVE_DIR = os.path.join(E2E_DIR, "archive")  # 时间戳留档目录，与规范缓存并存
+SESSIONS_DIR = os.path.join(E2E_DIR, "sessions")  # 每题会话轨迹（记录内路径锚的锚点，不入库）
 SESSION_TIMEOUT = 420  # 单题会话超时（秒）
 
-# 探针模式（U4）：基线记录入库 baselines/（KTD6），逐题明细落 .tmp/probe/（不入库）
+EXIT_USAGE, EXIT_ASSEMBLY, EXIT_SELFCHECK, EXIT_PARTIAL = 2, 3, 4, 5   # 5：有题没落盘，再跑一次补上
+
+# 探针模式（U4）：基线记录入库 baselines/，逐题明细落 .tmp/probe/（不入库）
 PROBE_TARGET = 20  # KTD3：分层抽样约 20 题（含干扰项——题型混采天然带上多约束题）
 PROBE_BASELINE_DIR = os.path.join(EVALS, "baselines")
 PROBE_DETAIL_DIR = os.path.join(EVALS, ".tmp", "probe")
-
-ALLOWED_TOOLS = ["Read", "Grep", "Glob", "mcp__kb__kb_search", "mcp__kb__kb_status"]
-DISALLOWED_TOOLS = ["Write", "Edit", "NotebookEdit", "Bash", "WebFetch", "WebSearch", "Agent"]
-
-PROMPT = """你是知识检索助手，按 kb-retrieval 检索纪律回答问题。
-
-知识库：当前目录下的 knowledge/（文件树是唯一权威源）；MCP 工具 kb 的 kb_search(query, limit) 可做检索（返回 chunk 定位与片段预览）。
-
-检索纪律：
-- 检索 kb_search 与文件系统定位（Glob 列目录 / Grep 关键词 / Read 原文）两路协同，最多 5 轮；
-- kb_search 返回的片段只是预览，任何写入回答的表述必须先用 Read 落实回原文文件；
-- 证据不足就明说，不编造。
-
-问题：{question}
-
-输出格式（严格遵守）：
-1. 答案正文；
-2. 单独一行 [CITATIONS]，随后每行一条引用：路径#标题路径#行号范围，如 knowledge/news-zh/xxx.md#标题#L1-L5（路径相对当前目录）；
-3. 若无任何证据支撑，[CITATIONS] 后输出 NONE。"""
 
 CIT_RE = re.compile(r"^(?P<path>[^#]+)#(?P<heading>[^#]*[^#\s])#L(?P<s>\d+)(?:-L?(?P<e>\d+))?\s*$")
 # 容错尾锚：行尾的 #L12(-L34)——多 # 违规形（F9）用它保住 path+行号，
@@ -114,22 +97,6 @@ def parse_citation_line(line: str) -> dict | None:
     }
 
 
-def build_mcp_config(sb: SandboxKB, path: str) -> None:
-    """沙箱 kb server 的 MCP 配置（--strict-mcp-config 下唯一 MCP 来源）。
-    路径键按 _ENV_KEYS 注入；数据库键（KB_PG_* 与 PGOPTIONS）已在 SandboxKB
-    __init__ 写入 os.environ，一并透传——隔离靠评测库+数据集 schema，生产代码零感知。"""
-    env = dict(zip(_ENV_KEYS, (sb.knowledge, sb.snapshot,
-                               sb.lock, sb.emb_config, sb.env_file)))
-    for key in ("KB_PG_HOST", "KB_PG_PORT", "KB_PG_NAME", "KB_PG_USER",
-                "KB_PG_PASSWORD", "PGOPTIONS"):
-        if os.environ.get(key):
-            env[key] = os.environ[key]
-    cfg = {"mcpServers": {"kb": {
-        "command": VENV_PY, "args": [KB_SERVER], "env": env}}}
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(cfg, f, ensure_ascii=False, indent=1)
-
-
 def parse_citations(raw: str) -> tuple[str, list[dict]]:
     """切分答案正文与 [CITATIONS] 块，逐行解析引用三元组。"""
     if "[CITATIONS]" not in raw:
@@ -147,67 +114,6 @@ def parse_citations(raw: str) -> tuple[str, list[dict]]:
             citations.append({"path": line, "heading": "", "line_start": 0, "line_end": 0,
                               "_unparsed": line})
     return answer.strip(), citations
-
-
-def parse_stream(raw: str) -> tuple[str, dict]:
-    """stream-json 事件流 → (最终回答文本, 工具调用计数)。
-
-    效率轴硬指标来源：assistant 事件的 tool_use 块逐个计数（kb_search 次数 =
-    检索轮次，Grep+Glob = 文件系统探查次数），不依赖 agent 自报。
-    无 result 事件（旧版 CLI/解析失败）时整个 stdout 按纯文本回退。
-    """
-    answer, tools = None, {}
-    for line in raw.splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            e = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if e.get("type") == "assistant":
-            for c in (e.get("message") or {}).get("content") or []:
-                if isinstance(c, dict) and c.get("type") == "tool_use":
-                    name = c.get("name", "?")
-                    tools[name] = tools.get(name, 0) + 1
-        elif e.get("type") == "result" and "result" in e:
-            answer = e["result"]
-    return (answer if answer is not None else raw), tools
-
-
-def run_one(golden: dict, sb: SandboxKB, mcp_cfg: str, session_log: str | None = None) -> dict:
-    env = os.environ.copy()
-    for key, val in zip(_ENV_KEYS, (sb.knowledge, sb.snapshot,
-                                    sb.lock, sb.emb_config, sb.env_file)):
-        env[key] = val
-    t0 = time.monotonic()
-    proc = subprocess.run(
-        ["claude", "-p", PROMPT.format(question=golden["input"]),
-         "--output-format", "stream-json", "--verbose",
-         "--strict-mcp-config", "--mcp-config", mcp_cfg,
-         "--allowedTools", *ALLOWED_TOOLS,
-         "--disallowedTools", *DISALLOWED_TOOLS],
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
-        cwd=os.path.dirname(sb.knowledge),  # 沙箱根：knowledge/ 相对可及
-        env=env, timeout=SESSION_TIMEOUT)
-    duration = round(time.monotonic() - t0, 1)
-    # 轨迹（原始 stream-json stdout）先落盘再解析——不留落盘点，离线分析件
-    # （wiki_consumption 等）只能回扫 ~/.claude 轨迹目录猜映射（KTD9 要解的形态）
-    if session_log:
-        os.makedirs(os.path.dirname(session_log), exist_ok=True)
-        with open(session_log, "w", encoding="utf-8") as f:
-            f.write(proc.stdout)
-    answer, tools = parse_stream(proc.stdout)
-    answer, citations = parse_citations(answer)
-    rec = {"id": golden["id"], "input": golden["input"],
-           "answer": answer, "citations": citations,
-           "returncode": proc.returncode,
-           "duration_s": duration, "tools": tools,
-           "stderr_tail": proc.stderr.strip()[-300:]}
-    if session_log:
-        # 锚存仓库相对路径（正斜杠）：记录随仓库视角可读，消费侧按 repo root 拼回
-        rec["session_log"] = os.path.relpath(session_log, REPO).replace("\\", "/")
-    return rec
 
 
 def write_archive(out_path: str, when: float | None = None) -> str:
@@ -436,34 +342,70 @@ def run_probe(dataset: str) -> int:
     return 0
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--dataset", default="crud_rag", choices=["crud_rag", "frames", "crud_small", "frames_small"])
-    ap.add_argument("--tag", default="", help="结果文件标记（如 b=裸库轮 c=建库后轮），空=不带标记")
+
+def _flush(out_path: str, goldens: list, done: dict) -> None:
+    """每题落盘，断点续跑：按题目顺序写出已完成的记录。"""
+    with open(out_path, "w", encoding="utf-8") as f:
+        for g in goldens:
+            if g["id"] in done:
+                f.write(json.dumps(done[g["id"]], ensure_ascii=False) + "\n")
+
+
+def coverage(goldens: list, done: dict) -> dict:
+    """这一轮的覆盖面：目标几题、落盘几题、哪些题没有落盘的记录。只数这次的题。
+
+    会话没有正常收尾的题不落盘（下次重试），所以跑完之后可能有题缺记录；
+    不点名的话，打分侧会拿 95/100 题的结果当全量。
+    """
+    missing = [g["id"] for g in goldens if g["id"] not in done]
+    return {"target": len(goldens), "persisted": len(goldens) - len(missing), "missing": missing}
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--dataset", required=True, help="数据集名，如 frames_small")
+    ap.add_argument("--tag", default="b", choices=["b", "c"],
+                    help="库状态：b=裸库，c=建库后（缺省 b；同时是缓存键末段与 KB_EVAL_STAGE 的取值）")
     ap.add_argument("--limit", type=int, default=0, help="只跑前 N 题（0=全量；已缓存的跳过）")
     ap.add_argument("--force", action="store_true",
-                    help="毁档重跑：忽略缓存重跑所选题目（销毁留档比较依据，仅缓存损坏需重建时用）")
+                    help="忽略缓存重跑所选题目（覆盖主缓存；前几轮的留档副本仍在 archive/）")
+    ap.add_argument("--model", help="会话用的模型，没有缺省值")
     ap.add_argument("--probe", action="store_true",
-                    help="探针模式：强制重建沙箱库，直连检索直测确定性指标（分钟级），"
-                         "与 baselines/probe_<dataset>.json 基线比对（指纹闸）；首跑即定基线。"
-                         "与 --tag/--limit/--force 互不相干")
+                    help="探针模式：进程内直调 kb_search 的分钟级确定性回归，不起会话；"
+                         "与 --tag/--limit/--force/--model 互不相干")
     args = ap.parse_args()
-
     if args.probe:
-        sys.exit(run_probe(args.dataset))
+        return run_probe(args.dataset)
+    if not args.model:
+        ap.error("会话评测必须用 --model 指定模型")
+    if args.tag != "b":
+        print("✖ C 态在第二步交付")
+        return EXIT_USAGE
 
-    sb = SandboxKB(args.dataset, embedding="real")
+    # 开跑前先过设施自检（A 类单测、评测栈就绪与 B 类、C 类装配自检）——
+    # 自检不过就不起评测会话：设施坏了的时候跑出来的分数没有意义
+    st = Stack(args.dataset, args.tag)
+    print(f"自检（{st.project}）…", flush=True)
+    checks = run_all(st, REPO, with_session=True, model=args.model)
+    for c in checks:
+        for line in (c.detail.splitlines() or [""]):
+            print(f"  {'通过' if c.ok else '未过'}｜{c.name}｜{line}")
+    if not all(c.ok for c in checks):
+        print("✖ 自检未过，评测不开跑")
+        return EXIT_SELFCHECK
+
+    tokens = ensure_tokens(st)
+    image, commit = image_key(), git_commit(REPO)
+    guide = guide_path("member")
+    os.makedirs(E2E_DIR, exist_ok=True)
+    # 缓存键七段：数据集、语料、剧本、指引、镜像五段指纹，加模型与状态
+    out_path = results_path(args.dataset, args.tag, corpus_root=st.corpus_root, guide_path=guide,
+                            image_key=image, model=args.model)
+    extra = {"model": args.model, "image_key": image, "git_commit": commit}
+    print(f"缓存键 → {os.path.basename(out_path)}")
     goldens = load_goldens(args.dataset)
     if args.limit > 0:
         goldens = goldens[: args.limit]
-
-    os.makedirs(E2E_DIR, exist_ok=True)
-    # 缓存键含三指纹+嵌入模型 id（须在 SandboxKB 写出 embedding.json 之后计算）
-    out_path = results_path(args.dataset, args.tag)
-    # 会话轨迹与缓存同键：轨迹文件名共享缓存键各段，指纹或 tag 不同的轮
-    # 各落各的轨迹文件，避免后一轮原地覆盖前一轮已锚定的轨迹（锚漂移）
-    session_stem = os.path.splitext(os.path.basename(out_path))[0]
-    print(f"缓存键 → {os.path.basename(out_path)}")
     done: dict[str, dict] = {}
     if os.path.exists(out_path):
         for line in open(out_path, encoding="utf-8"):
@@ -472,34 +414,57 @@ def main() -> None:
                 rec = json.loads(line)
                 done[rec["id"]] = rec
 
-    mcp_cfg = os.path.join(E2E_DIR, f".mcp.{args.dataset}.json")
-    build_mcp_config(sb, mcp_cfg)
-
     todo = [g for g in goldens if args.force or g["id"] not in done]
-    print(f"目标 {len(goldens)} 题｜已缓存 {len(done) and sum(1 for g in goldens if g['id'] in done)}｜本次运行 {len(todo)}")
+    print(f"目标 {len(goldens)} 题｜已缓存 {len(done) and sum(1 for g in goldens if g['id'] in done)}"
+          f"｜本次运行 {len(todo)}")
+    # 会话轨迹与缓存同键：指纹或状态不同的轮各落各的轨迹文件，不互相覆盖
+    session_stem = os.path.splitext(os.path.basename(out_path))[0]
     for i, g in enumerate(todo):
-        # 会话锚落点（KTD9）：与缓存同键 + 题 id 命名——跨轮（指纹/tag 不同）
-        # 不互相覆盖，--force 重跑同键即原地覆盖
         slog = os.path.join(SESSIONS_DIR, f"{session_stem}.{g['id']}.jsonl")
-        try:
-            rec = run_one(g, sb, mcp_cfg, slog)
-        except subprocess.TimeoutExpired:
-            rec = {"id": g["id"], "input": g["input"], "answer": "", "citations": [],
-                   "returncode": -1, "duration_s": SESSION_TIMEOUT, "tools": {},
-                   "stderr_tail": "session timeout"}
+        rec = run_session(RETRIEVAL_PROMPT.format(question=g["input"]), role="member",
+                          model=args.model, base_url=st.base_url, token=tokens.member,
+                          plugin_dir=REPO, base_env=dict(os.environ),
+                          session_log=slog, timeout=SESSION_TIMEOUT)
+        init = rec.pop("init")
+        answer, citations = parse_citations(rec.pop("answer") or "")
+        rec.update(id=g["id"], input=g["input"], answer=answer, citations=citations,
+                   session_log=os.path.relpath(slog, REPO).replace("\\", "/"),
+                   assembly=assembly_block(init, image_key=image, git_commit=commit,
+                                           skill_fp=skill_fp(), guide_fp=file_fp(guide),
+                                           requested_model=args.model) if init else None)
+        if rec["assembly_error"] is not None:
+            # 装配不符：记下这一条（退出码 3，评测套件不取）就停，不留下看起来正常的结果
+            rec["returncode"] = EXIT_ASSEMBLY
+            done[g["id"]] = rec
+            _flush(out_path, goldens, done)
+            write_pointer(args.dataset, args.tag, out_path,
+                          {**extra, "coverage": coverage(goldens, done)})
+            print(f"  ✖ [{i + 1}/{len(todo)}] {g['id']} 会话装配不符，停下：{rec['assembly_error']}")
+            return EXIT_ASSEMBLY
+        if not should_persist(rec):
+            print(f"  [{i + 1}/{len(todo)}] {g['id']} 会话没有正常收尾"
+                  f"（{'超时' if rec.get('timed_out') else '模型接口错误或 CLI 中途退出'}），"
+                  f"不落盘，下次运行重试", flush=True)
+            continue
         done[g["id"]] = rec
-        with open(out_path, "w", encoding="utf-8") as f:  # 每题落盘，断点续跑
-            for gg in goldens:
-                if gg["id"] in done:
-                    f.write(json.dumps(done[gg["id"]], ensure_ascii=False) + "\n")
-        ncite = len(rec["citations"])
-        nsearch = rec.get("tools", {}).get("mcp__kb__kb_search", 0)
-        print(f"  [{i + 1}/{len(todo)}] {g['id']} rc={rec['returncode']} "
-              f"引用 {ncite} 条｜kb_search {nsearch} 次｜{rec.get('duration_s', '?')}s｜"
-              f"答案 {len(rec['answer'])} 字", flush=True)
+        _flush(out_path, goldens, done)
+        eff = rec["efficiency"]
+        print(f"  [{i + 1}/{len(todo)}] {g['id']} 引用 {len(rec['citations'])} 条"
+              f"｜技能{'已' if rec['skill_loaded'] else '未'}加载"
+              f"｜kb_search {eff['search']} 次｜读原文 {eff['read']} 次｜探查 {eff['probe']} 次"
+              f"｜本地工具 {eff['local']} 次｜{rec['duration_s']}s｜答案 {len(answer)} 字", flush=True)
+    cov = coverage(goldens, done)
+    write_pointer(args.dataset, args.tag, out_path, {**extra, "coverage": cov})
+    if cov["missing"]:
+        print(f"落盘 {cov['persisted']} / 目标 {cov['target']} 题；{len(cov['missing'])} 题没有落盘: "
+              f"{cov['missing'][:10]}{'…' if len(cov['missing']) > 10 else ''}"
+              f"（会话没有正常收尾，再跑一次同样的命令会补上）")
+    else:
+        print(f"落盘 {cov['persisted']} / 目标 {cov['target']} 题")
     print(f"完成 → {out_path}")
     if os.path.exists(out_path):
         print(f"留档 → {write_archive(out_path)}")
+    return EXIT_PARTIAL if cov["missing"] else 0
 
 
 if __name__ == "__main__":

@@ -15,7 +15,7 @@ import pytest
 _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(_HERE, "scripts"))
 from fingerprints import (cache_name, corpus_fp, dataset_fp,  # noqa: E402
-                          embedding_model_id, results_path, skill_fp)
+                          embedding_model_id, file_fp, results_path, skill_fp)
 
 GOLDENS = [
     {"id": "q1", "input": "问题一", "expected_output": "答案一",
@@ -140,33 +140,45 @@ class TestCacheKeySegments:
         assert embedding_model_id(str(p)) == "no-model"
 
     def test_cache_name_with_and_without_tag(self):
-        base = cache_name("d", "aaa", "bbb", "ccc", "m")
-        assert base == "d.aaa.bbb.ccc.m.jsonl"
-        assert cache_name("d", "aaa", "bbb", "ccc", "m", "b") == "d.aaa.bbb.ccc.m.b.jsonl"
+        base = cache_name("d", "aaa", "bbb", "ccc", "ggg", "iii", "m")
+        assert base == "d.aaa.bbb.ccc.ggg.iii.m.jsonl"
+        assert cache_name("d", "aaa", "bbb", "ccc", "ggg", "iii", "m", "b") == "d.aaa.bbb.ccc.ggg.iii.m.b.jsonl"
 
-    def test_results_path_moves_with_dataset_edit(self, tmp_path):
+    def test_results_path_moves_with_any_segment(self, tmp_path):
+        """缓存键七段：数据集、语料、剧本、指引、镜像、模型、状态——任一变动即不同文件。"""
         evals = tmp_path / "evals"
         golden = evals / "datasets" / "d.json"
         golden.parent.mkdir(parents=True)
         _write_golden(golden, GOLDENS)
-        sb = evals / ".tmp" / "d"
-        (sb / "state").mkdir(parents=True)
-        (sb / "state" / "embedding.json").write_text(
-            json.dumps({"model": "text-embedding-test"}), encoding="utf-8")
-        (sb / "knowledge").mkdir()
+        sb = evals / ".tmp" / "d-b"
+        (sb / "knowledge").mkdir(parents=True)
         (sb / "knowledge" / "a.md").write_text("# A\n\n正文甲\n", encoding="utf-8")
         skill = tmp_path / "skill"
         skill.mkdir()
         (skill / "SKILL.md").write_text("剧本\n", encoding="utf-8")
+        guide = tmp_path / "Agent.md"
+        guide.write_text("指引\n", encoding="utf-8")
 
-        kwargs = dict(evals_root=str(evals), skill_dir=str(skill))
+        kwargs = dict(corpus_root=str(sb), guide_path=str(guide), image_key="img0123abcd",
+                      model="m/1 x", evals_root=str(evals), skill_dir=str(skill))
         path = results_path("d", "b", **kwargs)
         expected = os.path.join(str(evals), ".tmp", "e2e",
-                                "d.%s.%s.%s.text-embedding-test.b.jsonl"
+                                "d.%s.%s.%s.%s.img0123abcd.m_1_x.b.jsonl"
                                 % (dataset_fp(str(golden)), corpus_fp(str(sb), GOLDENS),
-                                   skill_fp(str(skill))))
+                                   skill_fp(str(skill)), file_fp(str(guide))))
         assert path == expected
         edited = json.loads(json.dumps(GOLDENS))
         edited[0]["input"] += "（改）"
         _write_golden(golden, edited)
-        assert results_path("d", "b", **kwargs) != path  # 键不匹配即不同文件
+        assert results_path("d", "b", **kwargs) != path  # 题目变了即不同文件
+        _write_golden(golden, GOLDENS)
+        guide.write_text("指引改\n", encoding="utf-8")
+        assert results_path("d", "b", **kwargs) != path  # 指引变了也是不同文件
+
+    def test_file_fp_tracks_content(self, tmp_path):
+        p = tmp_path / "f.txt"
+        p.write_bytes(b"same")
+        first = file_fp(str(p))
+        assert len(first) == 12 and first == file_fp(str(p))
+        p.write_bytes(b"other")
+        assert file_fp(str(p)) != first

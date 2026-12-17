@@ -155,7 +155,9 @@ class CitationRecall(BaseMetric):
 
 class CitationValidity(BaseMetric):
     """引用锚点机械校验（确定性）：路径存在 + 行号范围合法 + 标题在文中出现。
-    metadata 需带 knowledge_root（沙箱语料根）。"""
+
+    metadata 需带 read_file：库内相对路径 → 正文的读取函数，文件不存在返回 None。
+    被测库在评测栈（容器）里，文件经 MCP 客户端读，不读本地目录。"""
 
     def __init__(self, threshold: float = 0.5, include_reason: bool = True):
         self.threshold = threshold
@@ -163,26 +165,25 @@ class CitationValidity(BaseMetric):
 
     def measure(self, test_case: LLMTestCase, *_args) -> None:  # noqa: ANN002
         meta = test_case.additional_metadata or {}
-        root = meta.get("knowledge_root", "")
+        reader = meta.get("read_file")
         citations = meta.get("citations", [])
         if not citations:
             self.score, self.success = 0.0, False
             if self.include_reason:
                 self.reason = "回答未给出任何引用"
             return
+        if not callable(reader):
+            self.score, self.success = 0.0, False
+            if self.include_reason:
+                self.reason = "未提供读文件方式（metadata 的 read_file）"
+            return
         problems, ok = [], 0
         for c in citations:
             rel = c.get("path", "")
             rel = rel[len("knowledge/"):] if rel.startswith("knowledge/") else rel
-            fp = os.path.join(root, *rel.split("/")) if root else rel
-            if not os.path.exists(fp):
+            content = reader(rel)
+            if content is None:
                 problems.append(f"路径不存在: {c['path']}")
-                continue
-            try:
-                with open(fp, encoding="utf-8") as f:
-                    content = f.read()
-            except OSError as e:
-                problems.append(f"不可读 {c['path']}: {e}")
                 continue
             n_lines = content.count("\n") + 1
             ls, le = c.get("line_start", 0), c.get("line_end", 0)

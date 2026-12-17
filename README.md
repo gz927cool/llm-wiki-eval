@@ -8,7 +8,9 @@
 - 本体跟随：在本体仓库执行 `git submodule update --remote tests/evals`，再提交指针变更。
 - 克隆本体：`git clone --recursive <本体仓库地址>`；已克隆的补一句 `git submodule update --init`。
 
-对 kb 做**分层量化评测**：被测对象是「建库机制 × 检索机制」的完整栈——从语料物化、沙箱建库、kb_search 基底，到 kb-ingest / kb-retrieval 技能纪律，逐层归因。对应 `docs/设计与实现说明.md`「后续方向」第 2 条——建立索引与检索质量的量化评测基线。
+对 kb 做**分层量化评测**：被测对象是「建库机制 × 检索机制」的完整栈，逐层归因。对应 `docs/设计与实现说明.md`「后续方向」第 2 条——建立索引与检索质量的量化基线。
+
+自 2026-12-01 起，评测在**真实使用形态**上跑：被测服务是评测栈（按仓库 compose 起的容器里的 kb-mcp），答题会话按真实成员会话装配（常驻指引 + 技能 + 经 MCP 连栈 + 指定模型）。设计与理由见 `docs/superpowers/specs/2026-12-01-kb-eval-real-form-design.md`，决策见 `docs/decisions/2026-12-01-01-评测按真实使用形态装配定案.md`。评测回答的是「在指定数据集上，检索与回答的效果好不好」；研究问题、数据集、指标与判读规则沿用 `docs/proposals/2026-10-22-评测方案.md`。
 
 ## 评测矩阵（三轮归因设计）
 
@@ -21,9 +23,22 @@ C 轮：kb-ingest 完整建库 + 检索纪律    → B→C 差值 = 建库机制
 | 轮次 | 测试文件 | 会话 runner | 期望路径来源 |
 |---|---|---|---|
 | A 基底 | `test_frames.py` / `test_crud_rag.py` | 无（进程内调 kb_search） | golden `expected_paths` |
-| B/C 端到端 | `test_e2e_crud.py` / `test_e2e_crud_small.py` / `test_e2e_frames.py`（`KB_EVAL_STAGE=b|c`） | `scripts/run_e2e.py` | b=原始平铺路径；c=`resolved.json` 内容指纹解析 |
+| B/C 两态端到端 | `test_e2e_frames_small.py` / `test_e2e_crud_small.py` / `test_e2e_frames.py`（`KB_EVAL_STAGE=b|c`） | `scripts/run_e2e.py` | 解析结果文件：按正文指纹在库里定位期望文档，B 态、C 态同一原则（`expected_paths.py`） |
 
-## 基线分数（2026-10-13，round 1）
+## 基线（真实使用形态）
+
+换到真实使用形态后基线重新建立：每个数据集、每种库状态至少跑两遍，两遍的差落在噪声带内才算站得住。表头必须带齐：镜像编号、剧本指纹、指引指纹、模型、CLI 版本——它们都记在每条结果的 `assembly` 里。
+
+| 实验 | 题数 | CitationRecall | CitationValidity | AnswerCorrectness | 镜像编号 | 剧本指纹 | 指引指纹 | 模型 | CLI 版本 |
+|---|---|---|---|---|---|---|---|---|---|
+| B 态（frames_small，第 1 遍） | | | | | | | | | |
+| B 态（frames_small，第 2 遍） | | | | | | | | | |
+| B 态（crud_small，第 1 遍） | | | | | | | | | |
+| B 态（crud_small，第 2 遍） | | | | | | | | | |
+
+> **下面各节是 2026 年 10 月在本地文件形态下测得的旧基线，不可与上面的新基线横比。** 当时的会话靠评测机自己供给技能、工具是本地文件工具、服务在 .venv 里起，与现在的评测条件不同。保留它们只为查阅当时抓到的问题与分析结论。
+
+## 旧基线：本地文件形态（2026-10-13，round 1；不可与新基线横比）
 
 嵌入 bge-m3、裁判 Doubao-DeepSeek-V3（均内网端点）。
 
@@ -71,7 +86,7 @@ FRAMES 全量 A 轮本轮未重跑：`.tmp/frames` 沙箱已处 C 轮重组态�
 
 **B→C 归因结论**：建库机制的净增益主要在**效率轴**（检索轮次 -22%，index.md 导航生效）；质量指标两轮均在 0.96+ 高位、差异在噪声区。C 轮的 CitationRecall 0.981 含一篇文档被建库过程丢失的扣分（见发现清单 F2）。
 
-## 基线分数（2026-10-16，round 2：FRAMES 端到端 + C 轮）
+## 旧基线：本地文件形态（2026-10-16，round 2：FRAMES 端到端 + C 轮；不可与新基线横比）
 
 嵌入与裁判同 round 1。CitationValidity 已修多级标题校验（见 F5），与 round 1 的 CRUD 数字不可直接横比（该修复对扁平标题语料无影响）。
 
@@ -82,7 +97,7 @@ FRAMES 全量 A 轮本轮未重跑：`.tmp/frames` 沙箱已处 C 轮重组态�
 
 **B→C 归因结论（英文多跳）**：质量轴**无净增益**——配对 18 升/64 平/18 降，三项指标差异均在噪声区。效率轴会话期内无法自报提取（见 F7），事后从 CLI 会话轨迹追算（n=100/100）：B 平均 58s、kb_search 1.58 次/题、Grep+Glob 3.96 次/题；C 平均 66s、kb_search 1.61 次、Grep+Glob **2.97 次（-25%）**——建库后文件系统探查减少四分之一（index.md 导航替代部分 Grep/Glob 摸索，与 CRUD 轮轮次 -22% 同向），但总时长反升 8s（读 index/更深目录树的代价，下轮细看）。分题型分层有真实信号：仅「多约束」类受益（+0.062），时间（-0.079）/表格（-0.115）/数值（-0.064）推理类回退；按跳数 2 文档题回退最明显（-0.098）。初步解读：主题目录对「同主题内找证据」有帮助，但多跳题的 golden 文档常被拆进不同主题目录，目录导航反而把检索偏向单一类别——与 A 轮瓶颈诊断一致（多跳缺的是**段落级证据覆盖**，建库机制解决的是导航）。本轮建库 600 篇**零丢失**（F2 未复发，指纹解析 0 missing）。完整归因分析（含导航面消费率 14/100、wiki 0/100 的轨迹观测与下一步改进方向排序）见 `docs/solutions/evaluation/frames-e2e-build-gain-analysis.md`。
 
-## 基线分数（2026-10-19，round 3：wiki 机制更新轮，frames_small）
+## 旧基线：本地文件形态（2026-10-19，round 3：wiki 机制更新轮，frames_small；不可与新基线横比）
 
 wiki 生成机制按 ADR 2026-10-19-01 更新（成篇准入双路：深度路实质讨论 ∥ 广度路跨文档实体；概念子树 2 软 3 硬层；实体页 synonyms 纪律）。新数据集 frames_small：round-2 golden 分层抽样 20 题（平均 4.2 期望文档，全多跳），语料 100 页（golden 84 + 干扰 16），建库单会话完成（100→134 文件、3375 chunk、零丢失、conformance 33/33 零违规）。嵌入与裁判同前。
 
@@ -115,7 +130,7 @@ wiki 生成机制按 ADR 2026-10-19-01 更新（成篇准入双路：深度路�
 
 残留瓶颈与边界：①hit_unread 20 里 7 个来自 frames-324——golden 按「贡献年代在区间」解读（Einstein 1921 授奖在内），agent 按「授奖年代」严格排除，属题意歧义非纯纪律缺陷（该题 AnswerCorrectness 0.7，答案本身大体正确）；②其余 hit_unread 分散于点验证型题的「第二跳未问」，是下一攻击面。**方法论沉淀**：纪律措辞的绑定对象必须精确对齐失败模式——绑「候选名单」挡不住拿汇总页字段当判据，绑「判据字段落到原文」才拦得住；最小改动与渐进披露不是指标的对立面，分层核验（Grep 优先）用基线级时长拿到了更高指标。
 
-## 基线分数（2026-10-21，round 4：语料表格化 + 引用解析容错）
+## 旧基线：本地文件形态（2026-10-21，round 4：语料表格化 + 引用解析容错；不可与新基线横比）
 
 两项确定性修复后的重定基线（修复内容见 F11/F12；单臂单跑，判读须参照 F10 方差带）：
 
@@ -149,90 +164,139 @@ round 3 定稿后按「跑评测→选一个失败指标→改最小处→复跑
 
 ## 组成
 
+`tests/evals/` 里的文件名字都叫 `test_*.py`，但回答的问题不同，分两类看：
+
+- **评测套件**回答「效果好不好」：要起会话、花钱，结论要过噪声带；
+- **设施自检**回答「评测设施是否正常、是否按预期运转」：几分钟、结果确定，多数不用模型。
+
+### 评测套件（测效果）
+
 | 文件 | 角色 |
 |---|---|
-| `kb_sandbox.py` | 沙箱 KB：六 KB_\* 环境变量隔离（本机有部署锚点，缺一即漏真库）、构建互斥锁、真实/占位嵌入、部署密钥连带复制 |
-| `metrics.py` | 确定性：RetrievalHitRate/MRR@8、DocRecall@8（文档级覆盖，配额改动的判读指标）、CitationRecall、CitationValidity；裁判：ContextualRecall、GEval(AnswerCorrectness) |
-| `scripts/prepare_frames.py` | FRAMES 物化：TSV→wiki 抓取（action=raw 避限速+本地清洗）→分层抽样→语料上限（kb_search 全表扫描，语料过大查询过慢） |
-| `scripts/prepare_frames_small.py` | frames_small 物化：round-2 golden 分层抽样 20 题 + 100 页语料（复用 frames 抓取缓存，全离线），指纹清单随物化产出（免 manifest 前置） |
-| `scripts/prepare_crud_rag.py` | CRUD-RAG 物化（注意 questions/answers 是按字拆分数组，join 还原） |
-| `scripts/prepare_crud_small.py` | C 轮小规模物化：**平铺**倒入（目录决策权归建库对象）+ 正文 sha256 指纹清单 |
-| `scripts/prepare_frames_manifest.py` | FRAMES C 轮前置：对既有平铺语料补指纹清单（物化时没记，重物化会造假积压） |
-| `scripts/run_ingest.py` | 建库 runner：headless claude 执行 kb-ingest 全流程（目录归类→转录→探测→index→向量同步→wiki），多会话接力至完成态，会话后隔离校验 |
-| `scripts/resolve_expected_paths.py` | 建库后指纹→现路径解析（剥 frontmatter 哈希匹配；丢失即暴露） |
-| `scripts/quota_ablation.py` | kb_search 文档级配额消融：quota∈{None,1,2,3} 确定性对照（DocRecall 主指标 + HitRate/MRR 反指标 + 回填/命中不足率），C 轮 resolved 口径优先 |
-| `scripts/run_e2e.py` | 检索 runner：`claude -p` + `--strict-mcp-config`（沙箱 MCP）+ 只读工具白名单 + `[CITATIONS]` 结构化引用 + stream-json 轨迹解析（`duration_s`/`tools` 效率轴观测量，不依赖自报），JSONL 指纹键控缓存 + 时间戳留档 + 每题会话轨迹落盘（记录内路径锚） |
-| `scripts/fingerprints.py` | 四指纹（数据集/语料/剧本/嵌入模型）与缓存文件名的单一计算入口——runner 写、套件读，同键锁步 |
-| `scripts/compare_runs.py` | 两份跑分对读 + 噪声带自动标注（差 < 带宽标「噪声区不可判」，无带组合拒判） |
-| `scripts/recall_breakdown.py` | 逐题 CitationRecall 缺口五类归因（cited/fmt/read_uncited/hit_unread/nosurface），按会话锚取轨迹 |
-| `scripts/wiki_consumption.py` | wiki 学习包消费率离线分析（按会话锚取轨迹，无锚显式跳过） |
-| `baselines/bands.json` | 噪声带库（数据集×指标）；`baselines/probe_<dataset>.json` 为探针基线（首跑自动记） |
-| `scripts/embedding_proxy.py` | 嵌入端点本地重试代理（评测设施；见 F3） |
-| `test_*.py` | pytest 套件（`deepeval test run` 驱动；frames_small 用 `test_e2e_frames_small.py`，与 frames 同构） |
-| `test_scoped_frames_small.py` | 标签圈定确定性套件：tagged frames_small（B 轮平铺语料）上验证 `tag_include` 圈定（Scoped HitRate/MRR/DocRecall）与 `tag_exclude` 排除（断言），外加过滤回显与磁盘 frontmatter 标签事实的一致性对读 |
+| `test_e2e_frames_small.py` / `test_e2e_crud_small.py` / `test_e2e_frames.py` | B/C 两态的会话评测（真实使用形态）：从指针取结果、从解析文件取期望路径、经 MCP 读库核对引用 |
+| `test_e2e_crud.py` | crud_rag 全量会话评测；目前跑不了——golden 没有期望文档的正文指纹，期望路径无法解析 |
+| `test_frames.py` / `test_crud_rag.py` | A 轮：进程内直调 kb_search 的检索评测（仍走 `kb_sandbox.py`） |
+| `test_e2e_extraction.py` / `test_scoped_frames_small.py` | 提取链、标签圈定的进程内评测（仍走 `kb_sandbox.py`） |
+
+### 设施自检（测试）
+
+| 类 | 需要 | 在哪 |
+|---|---|---|
+| A 类 | 不用模型、不用容器 | `test_kb_client.py`、`test_expected_paths.py`、`test_stack_layout.py`、`test_materialize.py`、`test_prepare_frames_tags.py`、`test_prepare_crud_small.py`、`test_runs.py`、`test_e2e_suite.py`、`test_session.py`、`test_kb_stack.py`、`test_selfcheck.py`、`test_run_e2e_records.py`、`test_fingerprints.py`、`test_metrics.py`、`test_recall_breakdown.py`、`test_wiki_consumption.py`、`test_band_judgement.py`、`test_quota_guard.py`、`test_probe_gate.py` |
+| B 类 | 容器（评测栈） | `test_stack_selfcheck_b.py`，设 `KB_EVAL_SELFCHECK=1` 才跑 |
+| C 类 | 一次小会话，约 0.1–0.15 美元 | `scripts/selfcheck.py --with-session`：技能是否真的读得到、MCP 是否真的通——唯一必须用模型才能验的事。前两类没过时不跑它，不白花这次会话的钱 |
+
+`test_preset_domains.py` 测的是门禁是否按预期，更接近产品的测试。
+
+### 评测设施
+
+| 文件 | 角色 |
+|---|---|
+| `kb_client.py` | 连评测栈的客户端：调 MCP 工具、上传语料、探活（标准库实现） |
+| `stack_layout.py` / `kb_stack.py` | 评测栈的命名与路径；起停、装入语料、就绪核对、B 类与 C 类自检。评测栈按仓库 compose 起，部署目录当次生成、不入库 |
+| `session.py` | 会话装配（常驻指引、技能、MCP、模型四样，只带这四样）、开头事件核对、轨迹解析 |
+| `expected_paths.py` | 期望路径按正文指纹解析（B 态：按裸文件名定位、读正文核实） |
+| `runs.py` / `scripts/fingerprints.py` | 「最近一次运行」指针；缓存键的单一计算入口 |
+| `e2e_suite.py` / `metrics.py` | 评测套件共用的装载逻辑；确定性指标与裁判指标 |
+| `scripts/run_e2e.py` | 检索 runner：先过设施自检，再逐题起成员会话；另有探针模式（进程内，走 `kb_sandbox.py`） |
+| `scripts/selfcheck.py` | 设施自检入口：一条命令跑完 A、B，可加 C |
+| `scripts/wiki_consumption.py` / `scripts/recall_breakdown.py` | 离线分析件：wiki 消费率；逐题引用召回缺口归因。只认 kb 动词 |
+| `scripts/compare_runs.py` | 两份跑分对读，差小于噪声带标「噪声区不可判」 |
+| `scripts/prepare_*.py` / `materialize.py` | 物化脚本。`--output-dir` 只输出语料与清单到 `tests/evals/.tmp/<数据集>-b/`，入库的 golden 不动，重新生成的 golden 与入库版本不一致就停下 |
+| `kb_sandbox.py` | 进程内沙箱：A 轮、探针等仍在用；会话评测不再用它 |
+| `scripts/run_ingest.py` | 建库 runner：第二步按真实形态重写，当前不可用 |
+| `scripts/resolve_expected_paths.py` / `scripts/quota_ablation.py` / `scripts/embedding_proxy.py` | 进程内套件仍在用的件：建库后指纹解析、文档配额消融、嵌入端点重试代理 |
+| `baselines/bands.json` / `baselines/probe_<dataset>.json` | 噪声带库（数据集 × 指标）；探针基线 |
 | `datasets/*.json` | golden 数据集（**入库**） |
-| `.tmp/` | 沙箱库、物化语料、会话结果（**不入库**，可重建） |
+| `.tmp/` | 评测栈部署目录、物化语料、期望路径解析结果、会话结果与轨迹（**不入库**，可重建） |
 
 ## 用法
 
-```bash
-# A 轮（基底）
-.venv/Scripts/python.exe tests/evals/scripts/prepare_crud_rag.py
-.venv/Scripts/python.exe -c "import sys;sys.path.insert(0,'tests/evals');from kb_sandbox import SandboxKB;SandboxKB('crud_rag',embedding='real').build()"
-.venv/Scripts/deepeval.exe test run tests/evals/test_crud_rag.py -n 5 -i -s
-
-# 端到端（B/C）
-.venv/Scripts/python.exe tests/evals/scripts/prepare_crud_small.py
-.venv/Scripts/python.exe -c "…SandboxKB('crud_small',…).build()"        # B 轮裸库
-KB_EVAL_STAGE=b .venv/Scripts/python.exe tests/evals/scripts/run_e2e.py --dataset crud_small --tag b
-KB_EVAL_STAGE=b .venv/Scripts/deepeval.exe test run tests/evals/test_e2e_crud_small.py -n 5 -i -s
-.venv/Scripts/python.exe tests/evals/scripts/run_ingest.py --dataset crud_small   # C 轮建库
-.venv/Scripts/python.exe tests/evals/scripts/resolve_expected_paths.py --dataset crud_small
-KB_EVAL_STAGE=c .venv/Scripts/python.exe tests/evals/scripts/run_e2e.py --dataset crud_small --tag c
-KB_EVAL_STAGE=c .venv/Scripts/deepeval.exe test run tests/evals/test_e2e_crud_small.py -n 5 -i -s
-```
+命令都在仓库根执行。`crud_small` 把命令里的 `frames_small` 换掉即可；`--tag c`（建库后）在第二步交付。
 
 ```bash
-# FRAMES 端到端（B/C，语料已物化、沙箱已建向量）
-KB_EVAL_STAGE=b .venv/Scripts/python.exe tests/evals/scripts/run_e2e.py --dataset frames --tag b
-KB_EVAL_STAGE=b .venv/Scripts/deepeval.exe test run tests/evals/test_e2e_frames.py -n 5 -i -s
-.venv/Scripts/python.exe tests/evals/scripts/prepare_frames_manifest.py   # 必须在 ingest 之前（平铺形态采集指纹）
-.venv/Scripts/python.exe tests/evals/scripts/run_ingest.py --dataset frames --max-sessions 12
-.venv/Scripts/python.exe tests/evals/scripts/resolve_expected_paths.py --dataset frames
-KB_EVAL_STAGE=c .venv/Scripts/python.exe tests/evals/scripts/run_e2e.py --dataset frames --tag c
-KB_EVAL_STAGE=c .venv/Scripts/deepeval.exe test run tests/evals/test_e2e_frames.py -n 5 -i -s
+# 0. 准备：评测向量库、评测环境变量、会话用的模型
+docker start kb-eval-pg
+set -a && source tests/evals/.tmp/deploy-local.env && set +a     # KB_PG_*、KB_EMBEDDING_CONFIG、裁判密钥
+KB_EVAL_MODEL=<模型>                                             # 会话用的模型，runner 没有缺省值
+
+# 1. 设施自检：A 类单测 + 评测栈就绪（首次会构建镜像、装入语料、建向量）+ B 类 + C 类
+python tests/evals/scripts/selfcheck.py --dataset frames_small --with-session --model "$KB_EVAL_MODEL"
+
+# 2. 跑会话：每题一个成员会话，按 id 幂等缓存，可断点续跑（开跑前会再过一遍自检）
+#    跑完打印「落盘 X / 目标 N 题」；有题没落盘时退出码是 5，再跑一次同样的命令会补上
+python tests/evals/scripts/run_e2e.py --dataset frames_small --tag b --model "$KB_EVAL_MODEL"
+
+# 3. 打分（评测栈要在运行：引用核对经 MCP 读库里的文件；结果没有覆盖全部题目时套件会退出）
+.venv/Scripts/deepeval.exe test run tests/evals/test_e2e_frames_small.py -n 5 -i -s \
+    --output tests/evals/.tmp/e2e/score_frames_small_b_p1.json
+
+# 4. 复跑第二遍（覆盖主缓存，前一轮的留档副本在 archive/），再打分，两遍对读
+python tests/evals/scripts/run_e2e.py --dataset frames_small --tag b --model "$KB_EVAL_MODEL" --force
+.venv/Scripts/deepeval.exe test run tests/evals/test_e2e_frames_small.py -n 5 -i -s \
+    --output tests/evals/.tmp/e2e/score_frames_small_b_p2.json
+python tests/evals/scripts/compare_runs.py frames_small \
+    tests/evals/.tmp/e2e/score_frames_small_b_p1.json tests/evals/.tmp/e2e/score_frames_small_b_p2.json
 ```
 
-环境开关：`KB_EVAL_EMBEDDING`（real｜placeholder 离线冒烟）、`KB_EVAL_LIMIT`、`KB_EVAL_STAGE`（b｜c）。大库建库建议先起 `embedding_proxy.py` 并把沙箱 embedding.json 的 base_url 临时指向它（见 F3）。
+离线分析与评测栈的起停：
 
 ```bash
-# frames_small 快速验证轮（20 题/100 页，~1.5h 含建库；机制改动后的回归首选）
-.venv/Scripts/python.exe tests/evals/scripts/prepare_frames_small.py
-.venv/Scripts/python.exe -c "import sys;sys.path.insert(0,'tests/evals');from kb_sandbox import SandboxKB;SandboxKB('frames_small',embedding='real').build()"
-KB_EVAL_STAGE=b .venv/Scripts/python.exe tests/evals/scripts/run_e2e.py --dataset frames_small --tag b
-KB_EVAL_STAGE=b .venv/Scripts/deepeval.exe test run tests/evals/test_e2e_frames_small.py -n 5 -i -s
-.venv/Scripts/python.exe tests/evals/scripts/run_ingest.py --dataset frames_small --max-sessions 4
-.venv/Scripts/python.exe tests/evals/scripts/resolve_expected_paths.py --dataset frames_small
-KB_EVAL_STAGE=c .venv/Scripts/python.exe tests/evals/scripts/run_e2e.py --dataset frames_small --tag c
-KB_EVAL_STAGE=c .venv/Scripts/deepeval.exe test run tests/evals/test_e2e_frames_small.py -n 5 -i -s
+python tests/evals/scripts/wiki_consumption.py --dataset frames_small --tag b     # wiki 消费率
+python tests/evals/scripts/recall_breakdown.py --dataset frames_small --tag b     # 逐题引用召回缺口归因
+python tests/evals/kb_stack.py up frames_small b       # 起栈 + 装入语料 + 建向量 + 就绪核对
+python tests/evals/kb_stack.py stop frames_small b     # 停栈，数据卷与数据库保留
+python tests/evals/kb_stack.py destroy frames_small b  # 连数据卷与数据库一起清
 ```
+
+重新物化 B 态语料（物化缓存变动后才需要；入库的 golden 不动）：
+
+```bash
+python tests/evals/scripts/prepare_frames_small.py --output-dir tests/evals/.tmp/frames_small-b
+python tests/evals/scripts/prepare_crud_small.py --output-dir tests/evals/.tmp/crud_small-b
+```
+
+### 效率轴
+
+全部从会话轨迹的工具调用里数，只数调用成功的，不依赖会话自报：
+
+- 探查次数 = `kb_glob` + `kb_grep` + `kb_ls`
+- 读原文次数 = `kb_read`
+- 语义检索次数 = `kb_search`
+- 本地工具调用次数 = `Read` + `Grep` + `Glob`，应当接近零。不为零说明会话拿本地工具去查知识库，是技能里点名的失败模式
+
+另有只记录、不判分的观测量，在每条结果的记录里：这个会话有没有加载技能（`skill_loaded`）、被拒绝的调用（`denied`，会话想用没预先放行的工具）、花费与 token 用量（`cost_usd`、`usage`）、装配信息（`assembly`：模型、CLI 版本、镜像编号、git 提交、剧本指纹、指引指纹、加载的插件）。
+
+### 探针（进程内）
+
+```bash
+KB_EVAL_SKIP_JUDGE=1 .venv/Scripts/python.exe tests/evals/scripts/run_e2e.py --dataset frames_small --probe
+```
+
+分钟级确定性回归：分层锁定约 20 题直调 kb_search 出三项指标，与基线比对。它仍走 `kb_sandbox.py` 的进程内沙箱，迁到评测栈另议。
 
 ## 验收梯子（2026-11-16）：分钟级探针、指纹缓存与判读纪律
 
 检索侧改动「改一版验一版」的三件套，全部确定性、无需 LLM 裁判：
 
 - **探针**：`KB_EVAL_SKIP_JUDGE=1 .venv/Scripts/python.exe tests/evals/scripts/run_e2e.py --dataset frames_small --probe`——分层锁定的 ~20 题直调 kb_search，分钟级出 HitRate/MRR/DocRecall@8 三指标，逐题明细落 `.tmp/probe/`。首跑把结果记为基线（`baselines/probe_<dataset>.json`），此后每跑先比对基线；题目、语料或嵌入模型任一变动即拒比并提示重定基线。跑前健全检查：语料未被向量库覆盖、换模未重建会点名拒跑，不静默测旧向量。scoped 指标同属确定性、不依赖裁判：`test_scoped_frames_small.py` 在 tagged frames_small 上直调 kb_search 的 `tag_include`/`tag_exclude`，指标与断言全部由语料标签事实判定。
-- **指纹键控缓存**：run_e2e 结果缓存文件名由数据集/语料/剧本/嵌入模型四指纹组成（`scripts/fingerprints.py` 单一构造点，runner 与四个打分套件同键锁步）——任一变动即换新缓存文件，旧跑分不会冒充新配置的结果。全量轮每轮另落时间戳留档（`.tmp/e2e/archive/`），主缓存被复跑覆盖后前一轮仍可对读。
+- **指纹键控缓存**：run_e2e 结果缓存文件名共七段——数据集、语料、剧本、常驻指引、镜像五段指纹，加模型与状态（`scripts/fingerprints.py` 单一构造点，runner 与评测套件同键锁步）——任一变动即换新缓存文件，旧跑分不会冒充新配置的结果。评测套件缺省按「最近一次运行」指针找结果，环境变量 `KB_EVAL_RESULTS` 可指定另一份（比如第二遍跑完后回头给第一遍的留档打分）。全量轮每轮另落时间戳留档（`.tmp/e2e/archive/`），主缓存被复跑覆盖后前一轮仍可对读。
 - **判读**：两份跑分对读用 `scripts/compare_runs.py`，逐指标比对组间差与噪声带（`baselines/bands.json`，按数据集×指标记录；frames_small 四确定性指标带宽 0.07，来自 F10 实测）。差小于带宽标「噪声区不可判」，无带组合拒判——F10 的「单跑聚合分不算数」由此固化进工具。**基线重定**：机制性修复（效应远超带宽）落地后手动重跑更新带库与探针基线，带宽值另测不改猜。
 
 配套离线分析件（升格自 .tmp 临时脚本）：`scripts/recall_breakdown.py` 逐题期望文档五类归因（cited/fmt/read_uncited/hit_unread/nosurface），`scripts/wiki_consumption.py` wiki 学习包消费率。两者都按 e2e 记录内的会话轨迹路径锚（runner 落盘 `.tmp/e2e/sessions/`）取每题会话，无锚或轨迹已失的题显式跳过并列出，不再扫目录猜映射。
 
 ## 注意
 
-- 沙箱六 KB_\* 变量必须全设——`SandboxKB` 已封装，勿手工拼 env；
-- 建库会话（run_ingest）放开 Write/Edit/Bash，靠会话后隔离指纹校验兜底（仓库 state/ 与部署库零变化）；
-- 两个数据集的测试文件分开跑（进程隔离沙箱 env）；e2e 会话与打分两步分离（会话贵、打分便宜，改指标不需重跑会话）；
-- 会话丢失用 `run_e2e.py --force`（或加长 `SESSION_TIMEOUT`）补跑。
+- 评测开跑前先过设施自检；分数异常时也先跑自检，分清是设施坏了还是效果差了；
+- 会话装配不符（技能没加载、工具不对、模型不对）时 runner 立刻停下（退出码 3），不留下看起来正常的结果；模型接口错误、超时的会话不落盘，下次运行重试——有题没落盘时 runner 的退出码是 5；
+- 打分只认覆盖全部题目的结果：缺题时评测套件退出并点名缺哪几题。确要按部分结果打分，设 `KB_EVAL_ALLOW_PARTIAL=1`，这时的分数不能当全量的用；
+- 评测栈一次只起一套（端口 18081，环境变量 `KB_EVAL_STACK_PORT` 可改）：换数据集时会自动停掉上一套（数据卷与数据库保留），要用时再 `up`。runner 只操作 `kb-eval-` 开头的 compose 项目，不碰手工测试栈；
+- 打分时评测栈要在运行——引用有效性核对经 MCP 读库里的文件；换了数据集之后回头给另一个数据集打分，先把它 `up` 起来；
+- 评测栈的数据库地址在生成的 `.env` 里写成 `host.docker.internal`（Docker Desktop 的写法）；换到 Linux 评测机要给 compose 加 `extra_hosts`，或在 `kb_stack.env_file_contents` 里改；
+- 重新物化语料只写 `tests/evals/.tmp/<数据集>-b/`，入库的 golden 不动；重新生成的 golden 与入库版本不一致时脚本会停下，先查物化缓存再决定怎么办；`--output-dir` 只接受 `tests/evals/.tmp/` 之内的目录，指着别的目录会拒绝；
+- 进程内套件（A 轮、探针等）仍用 `kb_sandbox.py`：五个 `KB_*` 路径变量加 `PGOPTIONS`，`SandboxKB` 已封装，勿手工拼 env；
+- 两个数据集的测试文件分开跑（进程隔离沙箱 env）；会话与打分两步分离（会话贵、打分便宜，改指标不需重跑会话）；
+- 会话丢失用 `run_e2e.py --force` 补跑。
 
 ## Roadmap（下一轮）
 
