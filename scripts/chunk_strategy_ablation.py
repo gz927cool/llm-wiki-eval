@@ -4,7 +4,8 @@
 对每个策略臂：
 - 以该臂为环境变量 KB_CHUNK_STRATEGY 建沙箱 schema（名 = 数据集 + 策略名），
   使各臂并存、可反复对比、测完可整体丢弃；
-- 跑探针模式（分层锁定的 ~20 题直调 kb_search 的确定性指标），结果文件名含
+- 按题型分层选题、直调 kb_search 出确定性指标（题数由 --probe-size 定，缺省 20；
+  题集题数不足时全用），结果文件名含
   策略名——评测缓存的指纹不含切块策略，所以各臂结果绝不复用同一文件；
 - 落盘该臂的通用结构统计（块数、平均/最大块长、带标题块占比）、
   建库耗时与嵌入调用次数（语义臂逐句调嵌入接口的预算依据）；
@@ -340,6 +341,8 @@ def main() -> int:
                     default="line800,line300,ch_recursive,ch_semantic,"
                             "ch_table_recursive,ch_table_semantic")
     ap.add_argument("--control", default="line800")
+    ap.add_argument("--probe-size", type=int, default=20,
+                    help="每臂测多少道题（按题型分层抽取；大于题集题数时全用）")
     ap.add_argument("--drop-schemas", action="store_true",
                     help="汇总后丢弃各臂沙箱 schema（默认保留，供反复对比）")
     ap.add_argument("--dump-only", action="store_true",
@@ -381,7 +384,7 @@ def main() -> int:
         return 0
 
     goldens = load_goldens(args.dataset)
-    ids = stratified_probe_ids(goldens)
+    ids = stratified_probe_ids(goldens, total=max(1, args.probe_size))
     saved_env = os.environ.get("KB_CHUNK_STRATEGY")
     arms, schemas, last_sb = {}, [], None
     try:

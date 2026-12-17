@@ -1,20 +1,25 @@
 # -*- coding: utf-8 -*-
-"""物化 frames_small：FRAMES 小规模端到端沙箱（wiki 机制更新后的快速验证轮）。
+"""物化 FRAMES 的子集沙箱：按题数与语料页上限切出一份数据集（默认 frames_small）。
 
-与 prepare_frames.py 的差别（其余复用其函数与缓存，全离线）：
+与 prepare_frames.py 的差别（其余复用其函数与缓存）：
 - 语料只装 round-2 golden 的子集所需页 + 干扰页，总量 ~100 页（建库会话可 1-2 个跑完）；
 - golden 期望页带 frontmatter tags（tagged corpus，pf.page_tags_of 注入——模拟成员
   源头标签）；golden 记 source_tags 字段（圈定期望：本题期望页全带此标签）；
 - 物化时直接记 manifest.json 指纹清单（口径同 prepare_frames_manifest.py：
   剥 frontmatter 与首个 "# 标题" 行后正文 strip 的 sha256——成员标签不进正文指纹），
   免去事后补采步骤；
-- golden 抽样分层同 prepare_frames（按 reasoning_types 配额），种子固定可复现。
+- golden 抽样分层同 prepare_frames（按 reasoning_types 配额），种子固定可复现；题数加大时
+  抽样结果是原题集的延伸（同一种子下，小题集是 大题集的前缀）。
 
-产物（不入库）：.tmp/frames_small/{knowledge/wiki-en/*.md, manifest.json}
-               datasets/frames_small.json（入库）
+产物（不入库）：.tmp/<name>/{knowledge/wiki-en/*.md, manifest.json}
+               datasets/<name>.json
+
+语料页来自 prepare_frames 的原始缓存（.tmp/dl/frames_wiki_raw_cache.json）；题数或页数超出
+缓存已有的页时，先用 prepare_frames.fetch_raw 把缺的页抓进缓存再跑本脚本。
 
 用法：
-  python tests/evals/scripts/prepare_frames_small.py [--limit 20] [--corpus-cap 100] [--seed 42]
+  python tests/evals/scripts/prepare_frames_small.py                       # frames_small：20 题、100 页
+  python tests/evals/scripts/prepare_frames_small.py --name frames_medium --limit 50 --corpus-cap 300
 """
 
 import argparse
@@ -30,19 +35,26 @@ import prepare_frames as pf  # noqa: E402  复用 load_tsv/row_links/slug_of/_ti
 from fingerprints import body_sha256  # noqa: E402  正文指纹共用口径（成员标签不进指纹）
 
 EVALS = os.path.normpath(os.path.join(_HERE, ".."))
-SANDBOX = os.path.join(EVALS, ".tmp", "frames_small")
-KB_ROOT = os.path.join(SANDBOX, "knowledge")
-KB_CORPUS = os.path.join(KB_ROOT, "wiki-en")
-MANIFEST = os.path.join(SANDBOX, "manifest.json")
-DATASET_OUT = os.path.join(EVALS, "datasets", "frames_small.json")
+
+
+def paths(name: str) -> dict:
+    """数据集名 → 落点（语料目录、指纹清单、golden 文件）。"""
+    sandbox = os.path.join(EVALS, ".tmp", name)
+    return {
+        "corpus": os.path.join(sandbox, "knowledge", "wiki-en"),
+        "manifest": os.path.join(sandbox, "manifest.json"),
+        "dataset": os.path.join(EVALS, "datasets", f"{name}.json"),
+    }
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--name", default="frames_small", help="数据集名（也是沙箱目录名）")
     ap.add_argument("--limit", type=int, default=20, help="golden 题数")
     ap.add_argument("--corpus-cap", type=int, default=100, help="语料页数上限")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
+    out = paths(args.name)
     rng = random.Random(args.seed)
 
     with open(os.path.join(EVALS, "datasets", "frames.json"), encoding="utf-8") as f:
@@ -85,12 +97,19 @@ def main() -> None:
     rng.shuffle(other)
     kept = golden_slugs | set(other[: max(0, args.corpus_cap - len(golden_slugs))])
 
-    for g in sampled:
-        g["source_tags"] = [pf.source_tag_of(g["id"])]
-    page_tags = pf.page_tags_of(sampled)
+    # 给 golden 期望页打 frontmatter 标签的辅助函数在 prepare_frames.py 里；当前检出若不带它们，
+    # 本次物化就不加标签、golden 也不记 source_tags（只有按标签圈定的检索评测用到这两样）
+    tag_helpers = ("source_tag_of", "page_tags_of", "tags_frontmatter")
+    page_tags: dict = {}
+    if all(hasattr(pf, n) for n in tag_helpers):
+        for g in sampled:
+            g["source_tags"] = [pf.source_tag_of(g["id"])]
+        page_tags = pf.page_tags_of(sampled)
+    else:
+        print("提示：prepare_frames.py 未提供标签辅助函数，本次物化不加 frontmatter 标签")
 
-    shutil.rmtree(KB_CORPUS, ignore_errors=True)
-    os.makedirs(KB_CORPUS, exist_ok=True)
+    shutil.rmtree(out["corpus"], ignore_errors=True)
+    os.makedirs(out["corpus"], exist_ok=True)
     manifest = {}
     tagged = 0
     for slug in sorted(kept):
@@ -100,21 +119,21 @@ def main() -> None:
         if tags:
             text = pf.tags_frontmatter(tags) + text
             tagged += 1
-        with open(os.path.join(KB_CORPUS, slug + ".md"), "w", encoding="utf-8") as f:
+        with open(os.path.join(out["corpus"], slug + ".md"), "w", encoding="utf-8") as f:
             f.write(text)
         manifest[f"wiki-en/{slug}.md"] = body_sha256(text)
     print(f"语料物化: {len(kept)} 页（golden {len(golden_slugs)}，干扰 {len(kept) - len(golden_slugs)}，"
-          f"带标 {tagged}）→ {KB_CORPUS}")
+          f"带标 {tagged}）→ {out['corpus']}")
 
-    with open(MANIFEST, "w", encoding="utf-8") as f:
+    with open(out["manifest"], "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=1)
         f.write("\n")
-    with open(DATASET_OUT, "w", encoding="utf-8") as f:
+    with open(out["dataset"], "w", encoding="utf-8") as f:
         json.dump(sampled, f, ensure_ascii=False, indent=1)
         f.write("\n")
     n_paths = sum(len(g["expected_paths"]) for g in sampled)
-    print(f"golden: {len(sampled)} 题（期望路径共 {n_paths}，平均 {n_paths / len(sampled):.1f}）→ {DATASET_OUT}")
-    print(f"指纹清单: {len(manifest)} 篇 → {MANIFEST}")
+    print(f"golden: {len(sampled)} 题（期望路径共 {n_paths}，平均 {n_paths / len(sampled):.1f}）→ {out['dataset']}")
+    print(f"指纹清单: {len(manifest)} 篇 → {out['manifest']}")
 
 
 if __name__ == "__main__":
