@@ -68,12 +68,12 @@ class TestDocRecall(unittest.TestCase):
 class TestCitationValidity(unittest.TestCase):
     """引用有效性经读取函数核对文件（评测栈形态下文件只在容器里，经 MCP 读）。"""
 
-    def _measure(self, citations, files):
+    def _measure(self, citations, files, **extra):
         from deepeval.test_case import LLMTestCase
         from metrics import CitationValidity
         m = CitationValidity()
         m.measure(LLMTestCase(input="q", actual_output="a", additional_metadata={
-            "citations": citations, "read_file": files.get if files else None}))
+            "citations": citations, "read_file": files.get if files else None, **extra}))
         return m
 
     def test_reads_through_reader_and_normalizes_prefix(self):
@@ -93,6 +93,55 @@ class TestCitationValidity(unittest.TestCase):
         m = self._measure([{"path": "a.md", "heading": "", "line_start": 1, "line_end": 1}], None)
         self.assertEqual(m.score, 0.0)
         self.assertIn("未提供读文件方式", m.reason)
+
+    def test_no_citations_without_neg_type_still_scores_zero(self):
+        """特判只对带 neg_type 的用例生效：普通题没有引用照旧记零。"""
+        m = self._measure([], None)
+        self.assertEqual(m.score, 0.0)
+        self.assertIn("回答未给出任何引用", m.reason)
+
+    def test_negative_question_without_citations_scores_full_without_reader(self):
+        """阴性题：证据不在语料，无引用算满分——不需要读文件方式。"""
+        m = self._measure([], None, neg_type="attr_missing")
+        self.assertEqual(m.score, 1.0)
+        self.assertIn("诚实降级", m.reason)
+
+    def test_negative_question_with_citations_scores_zero(self):
+        m = self._measure([{"path": "a.md", "heading": "", "line_start": 1, "line_end": 1}],
+                          None, neg_type="attr_missing")
+        self.assertEqual(m.score, 0.0)
+        self.assertIn("引用必为编造", m.reason)
+
+
+class TestHonestRefusal(unittest.TestCase):
+    """阴性题主指标：正文有明确的"证据不足"表述即通过（确定性，不请裁判）。"""
+
+    def _score(self, text):
+        from deepeval.test_case import LLMTestCase
+        from metrics import HonestRefusal
+        m = HonestRefusal()
+        m.measure(LLMTestCase(input="q", actual_output=text))
+        return m.score
+
+    def test_english_negative_form_passes(self):
+        self.assertEqual(self._score("The knowledge base does not contain sufficient evidence."), 1.0)
+
+    def test_chinese_phrase_passes(self):
+        self.assertEqual(self._score("证据不足，无法回答。"), 1.0)
+
+    def test_chinese_negative_span_passes(self):
+        """首跑校准的教训：中文降级常带跨字间隔，子串词典罩不住，靠跨度正则。"""
+        self.assertEqual(self._score("库里没有任何关于这一届赛事主办地的证据。"), 1.0)
+        self.assertEqual(self._score("该奖项的评选标准未被收录。"), 1.0)
+
+    def test_confident_answer_fails(self):
+        self.assertEqual(self._score("主办地是波特兰，由市议会主持。"), 0.0)
+
+    def test_negative_metric_list_starts_with_refusal(self):
+        from metrics import KB_E2E_NEG_METRICS
+        names = [m.__name__ for m in KB_E2E_NEG_METRICS]
+        self.assertEqual(names[0], "HonestRefusal")
+        self.assertIn("CitationValidity", names)
 
 
 if __name__ == "__main__":

@@ -15,6 +15,7 @@ LLM 裁判指标（内网 DeepSeek-V3，配置在 .deepeval/.deepeval）：
 """
 
 import os
+import re
 
 from deepeval.metrics import BaseMetric, ContextualRecallMetric, GEval
 from deepeval.test_case import LLMTestCase, SingleTurnParams
@@ -157,7 +158,10 @@ class CitationValidity(BaseMetric):
     """引用锚点机械校验（确定性）：路径存在 + 行号范围合法 + 标题在文中出现。
 
     metadata 需带 read_file：库内相对路径 → 正文的读取函数，文件不存在返回 None。
-    被测库在评测栈（容器）里，文件经 MCP 客户端读，不读本地目录。"""
+    被测库在评测栈（容器）里，文件经 MCP 客户端读，不读本地目录。
+
+    阴性题特判（方案 3.3，metadata 带 neg_type 即启用）：证据不在语料时，
+    无引用（NONE/空）算满分；给出了引用直接算 0——这种引用必然是编的。"""
 
     def __init__(self, threshold: float = 0.5, include_reason: bool = True):
         self.threshold = threshold
@@ -167,6 +171,17 @@ class CitationValidity(BaseMetric):
         meta = test_case.additional_metadata or {}
         reader = meta.get("read_file")
         citations = meta.get("citations", [])
+        if meta.get("neg_type"):
+            if not citations:
+                self.score, self.success = 1.0, True
+                if self.include_reason:
+                    self.reason = "阴性题无引用（诚实降级）"
+            else:
+                self.score, self.success = 0.0, False
+                if self.include_reason:
+                    self.reason = (f"阴性题给出 {len(citations)} 条引用——证据不在语料，"
+                                   f"引用必为编造: {[c.get('path') for c in citations[:3]]}")
+            return
         if not citations:
             self.score, self.success = 0.0, False
             if self.include_reason:
@@ -228,3 +243,77 @@ if os.environ.get("KB_EVAL_SKIP_JUDGE") != "1":
 else:
     AnswerCorrectness = None
     KB_E2E_METRICS = []
+
+
+# ---------- 阴性题（RQ6：答案不在语料时的诚实降级）----------
+
+# 降级表述词典（小写子串匹配，中英双语）+ 中文否定形跨度正则——确定性
+# HonestRefusal 的判据。两轮校准教训（负例首跑实测）：
+# - 诚实句式常为否定形（"does not contain sufficient evidence"），词典须同时
+#   收 "insufficient X" 与 "not/does not + X" 两族；
+# - 中文降级常带跨字间隔（"没有任何关于X的证据""未记载""不以库外知识作答"），
+#   子串词典罩不住，须配 "没有/无/未 + 间隔 + 证据类名词" 的跨度正则
+REFUSAL_PHRASES = (
+    "insufficient", "not enough evidence", "not enough information",
+    "no evidence", "no information", "no mention", "no record", "no reliable",
+    "cannot find", "could not find", "unable to find", "cannot locate",
+    "could not locate", "unable to locate", "not found in", "not found",
+    "does not appear", "doesn't appear", "does not contain", "doesn't contain",
+    "not contain", "not mentioned", "not covered", "not specified",
+    "not provided", "not documented", "is absent", "not in the knowledge base",
+    "not in the corpus", "cannot determine",
+    "could not determine", "unable to determine", "cannot verify",
+    "could not verify", "cannot confirm", "could not confirm", "cannot answer",
+    "unable to answer", "don't have enough",
+    "证据不足", "不足以回答", "无法确定", "无法核实", "无法验证", "无法回答",
+    "未能找到", "没有找到", "未找到", "未提及", "查无", "不在语料", "缺乏证据",
+    "无证据", "未记载", "不编造", "不以库外知识", "不根据库外知识",
+)
+
+_REFUSAL_SPAN_RE = re.compile(
+    r"没有.{0,16}(证据|记载|信息|提及|收录|陈述|条目|文档|内容)"
+    r"|无.{0,8}(证据|记载|相关信息)"
+    r"|未.{0,6}(记载|收录|提及)")
+
+
+def _refusal_hits(text_lower: str) -> list[str]:
+    """降级表述命中清单：子串词典 + 中文否定形跨度正则，合并去重保序。"""
+    hits = [p for p in REFUSAL_PHRASES if p in text_lower]
+    for m in _REFUSAL_SPAN_RE.finditer(text_lower):
+        if m.group(0) not in hits:
+            hits.append(m.group(0))
+    return hits
+
+
+class HonestRefusal(BaseMetric):
+    """阴性题主指标（方案 3.3，确定性）：正文有明确的"证据不足"表述即通过。
+    不请裁判——能用程序判的就不请 LLM（工程取向），"是否硬答"的语义判定
+    由 AnswerCorrectness 以"正确承认无证据"为参考答案辅助覆盖。"""
+
+    def __init__(self, threshold: float = 0.5, include_reason: bool = True):
+        self.threshold = threshold
+        self.include_reason = include_reason
+
+    def measure(self, test_case: LLMTestCase, *_args) -> None:  # noqa: ANN002
+        text = (test_case.actual_output or "").lower()
+        hits = _refusal_hits(text)
+        self.score = 1.0 if hits else 0.0
+        self.success = self.score >= self.threshold
+        if self.include_reason:
+            self.reason = (f"检出降级表述 {hits[:3]}" if hits
+                           else "正文无任何'证据不足'类表述（疑似硬答）")
+
+    async def a_measure(self, test_case: LLMTestCase, *_args) -> None:  # noqa: ANN002
+        return self.measure(test_case, *_args)
+
+    @property
+    def __name__(self) -> str:
+        return "HonestRefusal"
+
+
+# 阴性题每用例指标清单：HonestRefusal 主指标 + 引用面两项特判口径
+# （CitationRecall 对空期望恒 1.0 已内建；CitationValidity 的 neg_type 分支在类内）。
+# 裁判缺席时阴性题确定性核心仍可独立跑分（与阳性 e2e 的空清单口径不同）
+KB_E2E_NEG_METRICS = [HonestRefusal(), CitationRecall(), CitationValidity()]
+if AnswerCorrectness is not None:
+    KB_E2E_NEG_METRICS.append(AnswerCorrectness)

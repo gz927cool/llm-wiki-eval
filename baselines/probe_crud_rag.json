@@ -1,0 +1,39 @@
+{
+ "dataset": "crud_rag",
+ "dataset_fp": "62fd37780374",
+ "corpus_fp": "0560882c9621",
+ "probe_ids": [
+  "crud-qa1-64fa9b33b82641eb8ecc1243",
+  "crud-qa1-64fa9b2eb82641eb8ecbfbb7",
+  "crud-qa1-64fa9b32b82641eb8ecc08ab",
+  "crud-qa1-64fa9b30b82641eb8ecc029a",
+  "crud-qa1-64fa9b32b82641eb8ecc0c41",
+  "crud-qa1-64fa9b31b82641eb8ecc0661",
+  "crud-qa1-64fa9b2eb82641eb8ecbfb14",
+  "crud-qa1-64fa9b32b82641eb8ecc0c7f",
+  "crud-qa1-64fa9b2fb82641eb8ecc00e8",
+  "crud-qa1-64fa9b33b82641eb8ecc14b4",
+  "crud-qa1-64fa9b30b82641eb8ecc02e3",
+  "crud-qa1-64fa9b32b82641eb8ecc0c34",
+  "crud-qa1-64fa9b34b82641eb8ecc1624",
+  "crud-qa1-64fa9b2db82641eb8ecbf920",
+  "crud-qa1-64fa9b27b82641eb8ecbe2f7",
+  "crud-qa1-64fa9b34b82641eb8ecc164c",
+  "crud-qa1-64fa9b2cb82641eb8ecbef2b",
+  "crud-qa1-64fa9b2eb82641eb8ecbfbd5",
+  "crud-qa1-64fa9b2db82641eb8ecbf95f",
+  "crud-qa1-64fa9b2bb82641eb8ecbeb82"
+ ],
+ "embedding_model": "bge-m3",
+ "metrics": [
+  "DocRecall",
+  "RetrievalHitRate",
+  "RetrievalMRR"
+ ],
+ "scores": {
+  "RetrievalHitRate": 1.0,
+  "RetrievalMRR": 1.0,
+  "DocRecall": 1.0
+ },
+ "date": "2026-11-16"
+}
