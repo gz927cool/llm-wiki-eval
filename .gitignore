@@ -8,5 +8,8 @@ __pycache__/
 datasets/frames_medium.json
 datasets/frames_neg.json
 datasets/kb_files.md
-datasets/literal_frames_small.json
+# 字面型题集由 build_literal_subset.py 从评测库生成
+datasets/literal_*.json
 baselines/profile_ablation_*.json
+
+*.env
