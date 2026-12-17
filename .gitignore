@@ -3,3 +3,10 @@ datasets/20261021/
 __pycache__/
 .pytest_cache/
 .deepeval*/
+
+# 本机生成的数据文件与画像基线，不入库
+datasets/frames_medium.json
+datasets/frames_neg.json
+datasets/kb_files.md
+datasets/literal_frames_small.json
+baselines/profile_ablation_*.json
